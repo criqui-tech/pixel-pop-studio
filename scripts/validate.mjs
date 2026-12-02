@@ -21,7 +21,13 @@ const frontmatter = (text) => {
   const out = {};
   for (const line of m[1].split("\n")) {
     const kv = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (kv) out[kv[1]] = kv[2].trim();
+    if (!kv) continue;
+    let v = kv[2].trim();
+    const quoted = /^".*"$/.test(v) || /^'.*'$/.test(v);
+    // plain YAML scalars cannot contain ": " or " #" and cannot start with an indicator character
+    if (!quoted && (/: | #/.test(v) || /^[\[\]{}&*!|>%@`"']/.test(v))) out._yamlError = `${kv[1]} must be quoted (contains ": ", " #" or starts with an indicator)`;
+    if (quoted) v = v.slice(1, -1).replace(/\\"/g, '"');
+    out[kv[1]] = v;
   }
   return out;
 };
@@ -51,6 +57,7 @@ if (market) {
       const fm = frontmatter(text);
       const rel = path.relative(ROOT, file);
       if (!fm) { err(`${rel}: missing frontmatter`); continue; }
+      if (fm._yamlError) err(`${rel}: frontmatter YAML: ${fm._yamlError}`);
       if (fm.name !== s) err(`${rel}: name "${fm.name}" must equal folder "${s}"`);
       if (!/^[a-z0-9-]{1,64}$/.test(fm.name ?? "")) err(`${rel}: name must be kebab-case ≤64 chars`);
       if (!fm.description || fm.description.length < 40) err(`${rel}: description too short`);

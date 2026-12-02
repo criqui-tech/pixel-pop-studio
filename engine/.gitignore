@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+public/_in_*/
+__pycache__/
+models/rvm_*.onnx
+models/u2net.onnx
+models/isnet-general-use.onnx
+models/parakeet-v3/
+models/hf/
+.cache/
+.browser

@@ -1,0 +1,23 @@
+{
+  "name": "pixel-pop-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pixel Pop video engine (Remotion + ffmpeg). Forked from efectos-converzzo (MIT) and translated to English.",
+  "license": "MIT",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.526",
+    "@remotion/cli": "4.0.526",
+    "@remotion/renderer": "4.0.526",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.526"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}
