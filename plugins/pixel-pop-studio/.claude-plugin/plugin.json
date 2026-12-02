@@ -1,0 +1,10 @@
+{
+  "name": "pixel-pop-studio",
+  "version": "0.1.0",
+  "description": "Content strategy and production: research, content plans, hooks, storytelling, CTAs, copy, video scripts, image pieces and QA review. Brand-agnostic: each project supplies its design system and voice in .pixelpop/.",
+  "author": { "name": "criqui-tech", "url": "https://github.com/criqui-tech" },
+  "homepage": "https://github.com/criqui-tech/pixel-pop-studio",
+  "repository": "https://github.com/criqui-tech/pixel-pop-studio",
+  "license": "Apache-2.0",
+  "keywords": ["content", "social-media", "copywriting", "hooks", "storytelling"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "pixel-pop-type",
+  "version": "0.1.0",
+  "description": "Animated captions and on-screen text in the brand's fonts and colors.",
+  "author": { "name": "criqui-tech", "url": "https://github.com/criqui-tech" },
+  "homepage": "https://github.com/criqui-tech/pixel-pop-studio",
+  "repository": "https://github.com/criqui-tech/pixel-pop-studio",
+  "license": "Apache-2.0",
+  "keywords": ["captions", "subtitles", "typography"]
+}

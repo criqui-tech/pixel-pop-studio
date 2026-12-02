@@ -1,0 +1,23 @@
+{
+  "contentLanguage": "es",
+  "platforms": ["instagram", "tiktok"],
+  "defaultFormats": {
+    "post": "1080x1350",
+    "story": "1080x1920",
+    "video": "1080x1920"
+  },
+  "socialHandles": {
+    "instagram": "",
+    "tiktok": "",
+    "youtube": "",
+    "linkedin": "",
+    "x": ""
+  },
+  "contact": {
+    "whatsapp": "",
+    "website": ""
+  },
+  "rawFootageDir": "content/raw",
+  "audioLibraryDir": "",
+  "imageProvider": "apimart"
+}
