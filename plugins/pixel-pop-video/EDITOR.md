@@ -64,7 +64,7 @@ Graphic effects (like `price-pop`) read `style` from the plan. **Fill it from th
 | `font` | body font file |
 | `titleFont` | heading font file |
 
-- Fonts: copy the brand's `.ttf`/`.otf` from `.pixelpop/assets/fonts/` into `ENGINE/public/fonts/` and put the file names in `font` and `titleFont`. If the brand only names a Google Font without files, ask before downloading it. Default: Montserrat.
+- Fonts: put the path of the brand's `.ttf`/`.otf` (e.g. `.pixelpop/assets/fonts/Brand-Bold.otf`) in `font` and `titleFont`; `render.mjs` copies it into the engine. Library fonts (44 free fonts, see `/fonts` in pixel-pop-type) can be named by id (`"anton"`). If the brand only names a font that is neither a file nor in the library, ask before downloading it. Default: Montserrat.
 - Logos for `logo-sting` come from `.pixelpop/assets/` (`logo_file`).
 - Respect the design system's do/don't rules (e.g. no all-caps, rounded vs. sharp corners) when choosing options.
 

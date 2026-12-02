@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pixel Pop video engine setup. Safe to run many times (every skill runs it first).
+# Pixel Pop video engine setup (shared by pixel-pop-video and pixel-pop-type; scripts/sync-engine.sh keeps both copies equal). Safe to run many times (every skill runs it first).
 # First run (or when the engine VERSION changes): copies the engine to ~/.pixelpop/engine and installs
 # Node + Python dependencies and models. Afterwards it prints READY instantly.
 #
@@ -42,7 +42,7 @@ record_library() {
 if [ "$1" != "--force" ] && [ -f "$DEST/VERSION" ] && [ "$(cat "$DEST/VERSION")" = "$VERSION" ] \
    && [ -d "$DEST/node_modules" ] && [ -d "$DEST/.venv" ] && [ -f "$DEST/.ready" ]; then
   # refresh the guide in case only the plugin docs changed
-  [ -f "$PLUGIN/EDITOR.md" ] && cp "$PLUGIN/EDITOR.md" "$DEST/EDITOR.md" 2>/dev/null || true
+  for g in EDITOR.md TYPE.md; do [ -f "$PLUGIN/$g" ] && cp "$PLUGIN/$g" "$DEST/$g" 2>/dev/null || true; done
   record_library
   cat "$DEST/.warnings" 2>/dev/null || true
   echo "READY"; exit 0
@@ -65,7 +65,7 @@ WARN="$DEST/.warnings"; : > "$WARN"
 warn() { echo "$*" | tee -a "$WARN"; }
 # copy the engine (keeps downloaded models, node_modules, .venv and the cache)
 ( cd "$SRC" && tar --exclude=./node_modules --exclude=./.venv --exclude=./.cache --exclude='./public/_in_*' -cf - . ) | ( cd "$DEST" && tar -xf - )
-[ -f "$PLUGIN/EDITOR.md" ] && cp "$PLUGIN/EDITOR.md" "$DEST/EDITOR.md"
+for g in EDITOR.md TYPE.md; do [ -f "$PLUGIN/$g" ] && cp "$PLUGIN/$g" "$DEST/$g" || true; done
 record_library
 cd "$DEST"
 

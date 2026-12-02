@@ -9,7 +9,9 @@ import { VideoCarousel, CollageHalftone, carouselSounds, collageSounds } from ".
 import { PricePop, priceSounds } from "./effects/PricePop";
 import { Freeze, Label, Vhs, timeSounds } from "./effects/time";
 import { NameTag, Stat, TitleHook, Callouts, SizesColors, nameTagSounds, statSounds, titleHookSounds, calloutsSounds, sizesSounds } from "./effects/universal";
-import { Captions } from "./effects/captions";
+import { Captions, captionFonts } from "./effects/captions";
+import { TitleBehind, Quote, Keyword, Section, Countdown, Poll, textFonts, titleBehindSounds, quoteSounds, keywordSounds, sectionSounds, countdownSounds, pollSounds } from "./effects/texts";
+import { AnimatedText, animatedFonts, animatedSounds } from "./effects/animated";
 import { DataChart, LogoSting, UiMockup, TierList, GlassWidgets, chartSounds, logoSounds, mockupSounds, tierSounds, widgetsSounds } from "./effects/motion";
 import { OBJECT_EFFECTS, TrackLabel, Magnify, Parallax3D, objectSounds } from "./effects/objects";
 import { LowerThird, SocialBanner, ProgressBar, ChapterCard, EndScreen, LightLeak, FilmBurn, lowerThirdSounds, socialBannerSounds, chapterSounds, endScreenSounds, lightSounds } from "./effects/production";
@@ -33,6 +35,14 @@ const GRAPHICS: Record<string, Graphic> = {
   callouts: g(Callouts, calloutsSounds),
   "sizes-colors": g(SizesColors, sizesSounds),
   captions: g(Captions),
+  // typography (pixel-pop-type)
+  "title-behind": g(TitleBehind, titleBehindSounds),
+  quote: g(Quote, quoteSounds),
+  keyword: g(Keyword, keywordSounds),
+  section: g(Section, sectionSounds),
+  countdown: g(Countdown, countdownSounds),
+  poll: g(Poll, pollSounds),
+  "animated-text": g(AnimatedText, animatedSounds),
   "data-chart": g(DataChart, chartSounds),
   "logo-sting": g(LogoSting, logoSounds),
   "tier-list": g(TierList, tierSounds),
@@ -68,8 +78,10 @@ const soundsOf = (c: Layer): SfxPlan[] => {
 export const Edit: React.FC<Plan> = (plan) => {
   const { width: W, height: H } = useVideoConfig();
   const S = finalStyle(plan.style);
-  useFonts([S.font, S.titleFont]);
   const ctx: Ctx = { style: plan.style, faces: facesOnScreen(plan, W, H), video: plan.video, width: plan.width, height: plan.height };
+  // every font the plan needs is loaded before the first frame (brand fonts, caption styles, text effects, layer "font")
+  useFonts([S.font, S.titleFont, S.captionFont, ...plan.layers.flatMap((c) =>
+    c.effect === "captions" ? captionFonts(c, ctx) : c.effect === "animated-text" ? animatedFonts(c, ctx) : [...textFonts(c, ctx), ...(typeof c.font === "string" ? [c.font] : [])])]);
   const sx = plan.layers.find((c) => c.effect === "sfx");
   const level = sx ? ({ subtle: 0.6, medium: 1, strong: 1.4 } as Record<string, number>)[String(sx.level ?? "medium")] ?? 1 : 1;
   const extra: SfxPlan[] = sx ? [

@@ -1,10 +1,17 @@
 {
   "name": "pixel-pop-type",
-  "version": "0.1.0",
-  "description": "Animated captions and on-screen text in the brand's fonts and colors.",
-  "author": { "name": "criqui-tech", "url": "https://github.com/criqui-tech" },
+  "version": "0.3.0",
+  "description": "Animated captions in 16 styles and on-screen texts (title hooks, name tags, stats, title behind the person, quotes, keywords, sections, countdowns, polls, animated text), .srt export and translated captions, always in the brand's fonts and colors.",
+  "author": {
+    "name": "criqui-tech",
+    "url": "https://github.com/criqui-tech"
+  },
   "homepage": "https://github.com/criqui-tech/pixel-pop-studio",
   "repository": "https://github.com/criqui-tech/pixel-pop-studio",
   "license": "Apache-2.0",
-  "keywords": ["captions", "subtitles", "typography"]
+  "keywords": [
+    "captions",
+    "subtitles",
+    "typography"
+  ]
 }

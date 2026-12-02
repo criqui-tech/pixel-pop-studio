@@ -29,7 +29,7 @@
       "name": "pixel-pop-video",
       "source": "./plugins/pixel-pop-video",
       "description": "Professional video editor driven by plain language: effects, transitions, motion graphics, lower thirds, social banners, B-roll, music and SFX, plus AI-generated clips. Edits recorded footage, generated video or both.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "license": "Apache-2.0",
       "keywords": [
         "video",
@@ -44,8 +44,8 @@
     {
       "name": "pixel-pop-type",
       "source": "./plugins/pixel-pop-type",
-      "description": "Animated captions and on-screen text for video: 16 caption styles, title hooks, name tags, stats, quotes, countdowns, polls and kinetic text, always in the brand's fonts and colors.",
-      "version": "0.1.0",
+      "description": "Animated captions and on-screen text for video: 16 caption styles, title hooks, name tags, stats, title behind the person, quotes, keywords, sections, countdowns, polls and animated text, plus .srt export and translated captions, always in the brand's fonts and colors (44 free fonts included).",
+      "version": "0.3.0",
       "license": "Apache-2.0",
       "keywords": [
         "captions",

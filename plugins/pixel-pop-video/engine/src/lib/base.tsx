@@ -2,11 +2,13 @@
 // Forked from efectos-converzzo (MIT, © 2026 Converzzo) and translated to English. See NOTICE.md.
 import React from "react";
 import { Audio, Sequence, continueRender, delayRender, staticFile, useVideoConfig } from "remotion";
+import { fontFile } from "./catalog";
 
 export type Face = { t: number; x: number; y: number; w: number; h: number }; // normalized 0..1 over the output frame
 export type Style = {
-  font?: string;          // file inside public/fonts (Montserrat by default)
-  titleFont?: string;
+  font?: string;          // body font: file inside public/fonts, or a catalog id/name (Montserrat by default)
+  titleFont?: string;     // heading font
+  captionFont?: string;   // if set, every caption style uses it (unless the layer asks for another font)
   bg?: string; text?: string; muted?: string; accent?: string; sticker?: string; stickerText?: string;
 };
 // A layer = one effect applied over a time range of the video. Options depend on the effect.
@@ -29,7 +31,7 @@ export type Ctx = { style?: Style; faces?: Face[]; video?: string; width?: numbe
 export type SfxPlan = { file: string; at: number; vol?: number; src?: string };  // src: path inside public/ (library sounds copied by render.mjs)
 
 export const BASE_STYLE: Required<Style> = {
-  font: "Montserrat-ExtraBold.ttf", titleFont: "Montserrat-Black.ttf",
+  font: "Montserrat-ExtraBold.ttf", titleFont: "Montserrat-Black.ttf", captionFont: "",
   bg: "#FFFFFF", text: "#111111", muted: "#8A8A8A", accent: "#FF3B30", sticker: "#FFD60A", stickerText: "#111111",
 };
 export const finalStyle = (s?: Style): Required<Style> => ({ ...BASE_STYLE, ...(s ?? {}) });
@@ -47,13 +49,16 @@ export const nn = (x: number) => Math.max(0, x);
 
 // ---------- fonts ----------
 const loaded = new Set<string>();
-export const fontFamily = (file: string) => "F_" + file.replace(/[^a-zA-Z0-9]/g, "_");
-export const useFonts = (files: string[]) => {
+const familyOf = (file: string) => "F_" + file.replace(/[^a-zA-Z0-9]/g, "_");
+// Accepts a catalog id ("anton"), a name ("Bebas Neue") or a file in public/fonts.
+export const fontFamily = (font: string) => familyOf(fontFile(font)) + ", sans-serif";
+export const useFonts = (fonts: string[]) => {
+  const files = [...new Set(fonts.filter((x) => typeof x === "string" && x).map(fontFile))];
   const pending = files.filter((a) => !loaded.has(a));
   const [h] = React.useState(() => (pending.length ? delayRender("fonts") : null));
   React.useEffect(() => {
     if (!h) return;
-    Promise.all(pending.map((a) => new FontFace(fontFamily(a), `url(${staticFile("fonts/" + a)})`).load()
+    Promise.all(pending.map((a) => new FontFace(familyOf(a), `url(${staticFile("fonts/" + a)})`, { weight: "1 1000" }).load()
       .then((f) => { (document.fonts as unknown as Set<FontFace>).add(f); loaded.add(a); })))
       .catch((e) => console.warn("font", e)).finally(() => continueRender(h));
   }, [h]); // eslint-disable-line react-hooks/exhaustive-deps

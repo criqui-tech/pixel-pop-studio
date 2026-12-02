@@ -72,7 +72,10 @@ const cleanCache = () => {                       // keeps at most ~4 GB and noth
 };
 const NEED_CUTOUT = ["dolly-zoom", "color-pop", "blur-bg", "replace-bg", "collage-halftone", "pixelate", "spotlight", "neon-outline", "sticker", "echo", "remove-bg"];
 const NEED_TRACK = ["magnify", "track-label", "reframe"];     // reframe only when it follows an object
-const KNOWN = [...TIME_EFFECTS, "cut-silences", "captions", "clean-voice", "music", "zoom-in", "zoom-soft", "zoom-out", "shake", "dolly-zoom", "reframe", "whip-pan", "zoom-transition", "look", "color-auto", "replace-bg", "color-pop", "blur-bg", "grain", "flash", "glitch", "price-pop", "before-after", "cta-button", "steps", "compare", "product-card", "location", "title-hook", "name-tag", "stat", "callouts", "sizes-colors", "data-chart", "logo-sting", "tier-list", "ui-mockup", "glass-widgets", "collage-halftone", "video-carousel", "color-match", "film-look", "sfx", "pixelate", "spotlight", "neon-outline", "sticker", "echo", "magnify", "track-label", "reframe-object", "green-screen", "remove-bg", "stabilize", "beat-zoom", "parallax-3d", "lower-third", "social-banner", "progress-bar", "chapter-card", "end-screen", "light-leak", "film-burn"];
+const KNOWN = [...TIME_EFFECTS, "cut-silences", "captions", "clean-voice", "music", "zoom-in", "zoom-soft", "zoom-out", "shake", "dolly-zoom", "reframe", "whip-pan", "zoom-transition", "look", "color-auto", "replace-bg", "color-pop", "blur-bg", "grain", "flash", "glitch", "price-pop", "before-after", "cta-button", "steps", "compare", "product-card", "location", "title-hook", "name-tag", "stat", "callouts", "sizes-colors", "data-chart", "logo-sting", "tier-list", "ui-mockup", "glass-widgets", "collage-halftone", "video-carousel", "color-match", "film-look", "sfx", "pixelate", "spotlight", "neon-outline", "sticker", "echo", "magnify", "track-label", "reframe-object", "green-screen", "remove-bg", "stabilize", "beat-zoom", "parallax-3d", "lower-third", "social-banner", "progress-bar", "chapter-card", "end-screen", "light-leak", "film-burn",
+  "title-behind", "quote", "keyword", "section", "countdown", "poll", "animated-text"];
+// typography that draws text behind the person also needs the person cutout
+const needsCutout = (c) => NEED_CUTOUT.includes(c.effect) || c.effect === "title-behind" || (c.effect === "captions" && c.style === "behind");
 
 // 1. video info
 const probe = (file) => {
@@ -89,6 +92,18 @@ let info = probe(path.resolve(video));
 
 let plan = JSON.parse(fs.readFileSync(planFile, "utf8"));
 // reframe-object = reframe that follows an object instead of the face
+// brand / custom fonts (.ttf/.otf paths): copied into public/fonts and used by file name
+const ownFont = (v) => {
+  if (typeof v !== "string" || !/\.(ttf|otf)$/i.test(v)) return v;
+  const tries = path.isAbsolute(v) ? [v] : [path.resolve(path.dirname(path.resolve(planFile)), v), path.resolve(v), path.resolve(".pixelpop/assets/fonts", path.basename(v))];
+  const o = tries.find((x) => fs.existsSync(x));
+  if (!o) return path.basename(v);
+  const name = path.basename(o).replace(/[^\w.-]/g, "_");
+  fs.copyFileSync(o, path.join(ENGINE, "public", "fonts", name));
+  return name;
+};
+if (plan.style) for (const k of ["font", "titleFont", "captionFont"]) plan.style[k] = ownFont(plan.style[k]);
+for (const c of plan.layers ?? []) if (c.font) c.font = ownFont(c.font);
 for (const c of plan.layers ?? []) if (c.effect === "reframe-object") { c.effect = "reframe"; c._object = true; }
 // green-screen = replace-bg with a color key (with no new background: it stays transparent, like remove-bg)
 for (const c of plan.layers ?? []) if (c.effect === "green-screen") { c.effect = c.background_file || c.color ? "replace-bg" : "remove-bg"; c.subject = "green"; }
@@ -183,7 +198,7 @@ try {
 
   // transcription of the original (only once): used by cut-silences and captions
   const cs = layer("cut-silences");
-  const capsNoWords = (plan.layers ?? []).filter((c) => c.effect === "captions" && !Array.isArray(c.words));
+  const capsNoWords = (plan.layers ?? []).filter((c) => c.effect === "captions" && !Array.isArray(c.words) && !Array.isArray(c.phrases));
   let words = null;
   if ((cs || capsNoWords.length) && info.audio) {
     console.log("Transcribing...");
@@ -347,7 +362,7 @@ try {
     return { path: `${id}/cutout_${i}`, track: fs.existsSync(tj) ? JSON.parse(fs.readFileSync(tj, "utf8")) : null, cache };
   };
   (plan.layers ?? []).forEach((c, i) => {
-    if (!NEED_CUTOUT.includes(c.effect)) return;
+    if (!needsCutout(c)) return;
     const objs = objectsOf(c);
     const type = c.effect === "collage-halftone" ? "collage" : c.subject === "green" ? "green" : c.subject === "object" || c.effect === "pixelate" || (objs.length && c.subject !== "person") ? "object" : "person";
     if (c.effect === "pixelate" && !(objs.length && hasSam())) {
