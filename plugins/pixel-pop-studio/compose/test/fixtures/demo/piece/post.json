@@ -1,0 +1,11 @@
+{
+  "template": "post",
+  "preset": "ig-portrait",
+  "name": "post",
+  "handle": "@democafe",
+  "background": { "image": "assets/bg.svg", "overlay": 0.6 },
+  "kicker": "Nuevo",
+  "headline": "Tu café de la mañana, *sin prisa*",
+  "body": "Tostado cada semana en el barrio. Pasa por tu taza.",
+  "cta": "Ven hoy"
+}
