@@ -1,0 +1,7 @@
+[
+  { "template": "story", "preset": "story", "name": "story", "background": { "image": "assets/bg.svg" }, "kicker": "Hoy", "headline": "Cata abierta a las *6 pm*", "cta": "Reserva tu lugar" },
+  { "template": "thumbnail", "preset": "yt-thumbnail", "name": "thumb", "background": { "image": "assets/bg.svg", "overlay": 0.7 }, "headline": "El *error* que todos cometen" },
+  { "template": "banner", "preset": "x-header", "name": "banner-x", "theme": "brand", "headline": "Café de *barrio*, tostado cada semana", "handle": "@democafe" },
+  { "template": "banner", "preset": "yt-banner", "name": "banner-yt", "background": { "image": "assets/bg.svg" }, "headline": "Café de *barrio*", "body": "Videos nuevos cada martes", "handle": "@democafe" },
+  { "template": "flyer", "preset": "flyer-digital", "name": "flyer", "theme": "light", "image": "assets/bg.svg", "kicker": "Evento", "headline": "Taller de *latte art*", "body": "Aprende lo básico en una tarde.", "details": [ { "label": "Fecha", "value": "Sáb 14" }, { "label": "Hora", "value": "4 pm" }, { "label": "Lugar", "value": "Tienda centro" } ], "cta": "Inscríbete", "handle": "@democafe" }
+]

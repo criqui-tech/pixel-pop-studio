@@ -1,0 +1,25 @@
+{
+  "_comment": "Size presets for compose/ and the image skills. safe = margins (px) kept free of text/logo because platform UI covers them. Keep in sync with knowledge/platform-specs.md.",
+  "presets": {
+    "ig-portrait":      { "w": 1080, "h": 1350, "platform": "Instagram / Facebook feed 4:5 (recommended feed size)", "templates": ["post", "carousel", "flyer"], "ai_ratio": "4:5", "safe": { "top": 60, "right": 60, "bottom": 60, "left": 60 } },
+    "ig-square":        { "w": 1080, "h": 1080, "platform": "Instagram / Facebook / LinkedIn feed 1:1", "templates": ["post", "carousel"], "ai_ratio": "1:1", "safe": { "top": 60, "right": 60, "bottom": 60, "left": 60 } },
+    "ig-landscape":     { "w": 1080, "h": 566,  "platform": "Instagram feed 1.91:1", "templates": ["post"], "ai_ratio": "16:9", "safe": { "top": 40, "right": 60, "bottom": 40, "left": 60 } },
+    "story":            { "w": 1080, "h": 1920, "platform": "IG/FB Stories, Reels cover, TikTok, YouTube Shorts 9:16", "templates": ["story", "post"], "ai_ratio": "9:16", "safe": { "top": 250, "right": 70, "bottom": 340, "left": 70 } },
+    "linkedin-post":    { "w": 1200, "h": 1200, "platform": "LinkedIn feed 1:1", "templates": ["post"], "ai_ratio": "1:1", "safe": { "top": 60, "right": 60, "bottom": 60, "left": 60 } },
+    "linkedin-portrait":{ "w": 1080, "h": 1350, "platform": "LinkedIn feed / document carousel 4:5", "templates": ["post", "carousel"], "ai_ratio": "4:5", "safe": { "top": 60, "right": 60, "bottom": 60, "left": 60 } },
+    "x-post":           { "w": 1600, "h": 900,  "platform": "X (Twitter) in-feed image 16:9", "templates": ["post"], "ai_ratio": "16:9", "safe": { "top": 50, "right": 70, "bottom": 50, "left": 70 } },
+    "pinterest":        { "w": 1000, "h": 1500, "platform": "Pinterest pin 2:3", "templates": ["post", "flyer"], "ai_ratio": "2:3", "safe": { "top": 60, "right": 60, "bottom": 120, "left": 60 } },
+    "yt-thumbnail":     { "w": 1280, "h": 720,  "platform": "YouTube thumbnail 16:9", "templates": ["thumbnail"], "ai_ratio": "16:9", "safe": { "top": 40, "right": 260, "bottom": 110, "left": 50 } },
+    "yt-banner":        { "w": 2560, "h": 1440, "platform": "YouTube channel banner (text inside central 1546x423)", "templates": ["banner"], "ai_ratio": "16:9", "safe": { "top": 508, "right": 507, "bottom": 509, "left": 507 } },
+    "linkedin-banner":  { "w": 1584, "h": 396,  "platform": "LinkedIn personal profile banner (avatar covers bottom-left)", "templates": ["banner"], "ai_ratio": "3:1", "safe": { "top": 40, "right": 60, "bottom": 40, "left": 480 } },
+    "linkedin-company": { "w": 1128, "h": 191,  "platform": "LinkedIn company page cover", "templates": ["banner"], "ai_ratio": "3:1", "safe": { "top": 20, "right": 40, "bottom": 20, "left": 40 } },
+    "x-header":         { "w": 1500, "h": 500,  "platform": "X (Twitter) header 3:1 (avatar covers bottom-left)", "templates": ["banner"], "ai_ratio": "3:1", "safe": { "top": 60, "right": 80, "bottom": 60, "left": 360 } },
+    "fb-cover":         { "w": 1640, "h": 624,  "platform": "Facebook page cover (mobile crops sides)", "templates": ["banner"], "ai_ratio": "21:9", "safe": { "top": 60, "right": 240, "bottom": 60, "left": 240 } },
+    "web-hero":         { "w": 1920, "h": 1080, "platform": "Website hero / ad banner 16:9", "templates": ["banner", "post"], "ai_ratio": "16:9", "safe": { "top": 80, "right": 120, "bottom": 80, "left": 120 } },
+    "display-leaderboard": { "w": 728, "h": 90, "platform": "Display ad leaderboard 728x90", "templates": ["banner"], "ai_ratio": "21:9", "safe": { "top": 8, "right": 12, "bottom": 8, "left": 12 } },
+    "display-rectangle":   { "w": 300, "h": 250, "platform": "Display ad medium rectangle 300x250", "templates": ["banner", "post"], "ai_ratio": "5:4", "safe": { "top": 14, "right": 14, "bottom": 14, "left": 14 } },
+    "flyer-a4":         { "w": 2480, "h": 3508, "platform": "Print flyer A4 @300dpi (add bleed at the print shop's request)", "templates": ["flyer"], "ai_ratio": "2:3", "safe": { "top": 150, "right": 150, "bottom": 150, "left": 150 } },
+    "flyer-letter":     { "w": 2550, "h": 3300, "platform": "Print flyer US Letter @300dpi", "templates": ["flyer"], "ai_ratio": "3:4", "safe": { "top": 150, "right": 150, "bottom": 150, "left": 150 } },
+    "flyer-digital":    { "w": 1080, "h": 1350, "platform": "Digital flyer for WhatsApp / IG feed", "templates": ["flyer"], "ai_ratio": "4:5", "safe": { "top": 60, "right": 60, "bottom": 60, "left": 60 } }
+  }
+}
