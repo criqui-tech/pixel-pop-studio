@@ -26,7 +26,7 @@ export type Plan = {
 };
 // What graphic effects receive.
 export type Ctx = { style?: Style; faces?: Face[]; video?: string; width?: number; height?: number };
-export type SfxPlan = { file: string; at: number; vol?: number };
+export type SfxPlan = { file: string; at: number; vol?: number; src?: string };  // src: path inside public/ (library sounds copied by render.mjs)
 
 export const BASE_STYLE: Required<Style> = {
   font: "Montserrat-ExtraBold.ttf", titleFont: "Montserrat-Black.ttf",
@@ -72,11 +72,11 @@ export const faceBetween = (faces: Face[] | undefined, from: number, to: number)
 export const faceAt = (faces: Face[] | undefined, t: number, window = 0.4): Face => faceBetween(faces, t - window + 0.2, t + window - 0.2);
 
 // ---------- sound ----------
-export const Sfx: React.FC<SfxPlan> = ({ file, at, vol = 0.5 }) => {
+export const Sfx: React.FC<SfxPlan> = ({ file, at, vol = 0.5, src }) => {
   const { fps } = useVideoConfig();
   return (
     <Sequence from={Math.max(0, Math.round(at * fps))} durationInFrames={Math.round(fps * 2)} layout="none">
-      <Audio src={staticFile("sfx/" + file)} volume={vol} />
+      <Audio src={staticFile(src ?? "sfx/" + file)} volume={vol} />
     </Sequence>
   );
 };

@@ -72,7 +72,7 @@ const cleanCache = () => {                       // keeps at most ~4 GB and noth
 };
 const NEED_CUTOUT = ["dolly-zoom", "color-pop", "blur-bg", "replace-bg", "collage-halftone", "pixelate", "spotlight", "neon-outline", "sticker", "echo", "remove-bg"];
 const NEED_TRACK = ["magnify", "track-label", "reframe"];     // reframe only when it follows an object
-const KNOWN = [...TIME_EFFECTS, "cut-silences", "captions", "clean-voice", "music", "zoom-in", "zoom-soft", "zoom-out", "shake", "dolly-zoom", "reframe", "whip-pan", "zoom-transition", "look", "color-auto", "replace-bg", "color-pop", "blur-bg", "grain", "flash", "glitch", "price-pop", "before-after", "cta-button", "steps", "compare", "product-card", "location", "title-hook", "name-tag", "stat", "callouts", "sizes-colors", "data-chart", "logo-sting", "tier-list", "ui-mockup", "glass-widgets", "collage-halftone", "video-carousel", "color-match", "film-look", "sfx", "pixelate", "spotlight", "neon-outline", "sticker", "echo", "magnify", "track-label", "reframe-object", "green-screen", "remove-bg", "stabilize", "beat-zoom", "parallax-3d"];
+const KNOWN = [...TIME_EFFECTS, "cut-silences", "captions", "clean-voice", "music", "zoom-in", "zoom-soft", "zoom-out", "shake", "dolly-zoom", "reframe", "whip-pan", "zoom-transition", "look", "color-auto", "replace-bg", "color-pop", "blur-bg", "grain", "flash", "glitch", "price-pop", "before-after", "cta-button", "steps", "compare", "product-card", "location", "title-hook", "name-tag", "stat", "callouts", "sizes-colors", "data-chart", "logo-sting", "tier-list", "ui-mockup", "glass-widgets", "collage-halftone", "video-carousel", "color-match", "film-look", "sfx", "pixelate", "spotlight", "neon-outline", "sticker", "echo", "magnify", "track-label", "reframe-object", "green-screen", "remove-bg", "stabilize", "beat-zoom", "parallax-3d", "lower-third", "social-banner", "progress-bar", "chapter-card", "end-screen", "light-leak", "film-burn"];
 
 // 1. video info
 const probe = (file) => {
@@ -240,6 +240,16 @@ try {
   const src = path.join(dirIn, "video.mp4");
   // files that some layers bring (e.g. before_file / after_file): they are copied next to the video
   (plan.layers ?? []).forEach((c, i) => {
+    // sfx sounds taken from the audio library (or earshot): {"file": "/path/whoosh.wav", "at": 2.1}
+    if (c.effect === "sfx" && Array.isArray(c.sounds)) c.sounds.forEach((s, j) => {
+      if (typeof s?.file !== "string") return;
+      const o = path.resolve(path.dirname(path.resolve(planFile)), s.file);
+      if (!fs.existsSync(o)) { console.error(`Can't find the sound ${s.file}.`); process.exit(1); }
+      const name = `layer${i}_sfx_${j}${path.extname(o).toLowerCase()}`;
+      fs.copyFileSync(o, path.join(dirIn, name));
+      s.src = `${id}/${name}`;
+      delete s.file;
+    });
     for (const k of Object.keys(c)) {
       if (k.endsWith("_files") && Array.isArray(c[k])) {   // lists of files (e.g. image_files of video-carousel)
         c[k] = c[k].map((rel, j) => {

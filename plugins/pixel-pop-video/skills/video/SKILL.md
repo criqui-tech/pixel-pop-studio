@@ -12,6 +12,10 @@ General command of the video editor: applies one or several effects to the same 
    If it prints `MISSING_FFMPEG`, `MISSING_NODE` or `MISSING_PYTHON`, install that yourself (Mac: `brew`, Windows: `winget`, Linux: `apt`) and run it again. On Windows use Git Bash. Lines starting with `WARN_` are informational (the engine falls back automatically; see EDITOR.md "Fallbacks").
 2. Read `~/.pixelpop/engine/EDITOR.md` and follow its flow: video, moments, plan, control stills, render. Read the brand style from `.pixelpop/design-system.md` in the project (see EDITOR.md "Style").
 
+## Which path
+- One recorded video → this command (single plan with `render.mjs`).
+- Several clips, B-roll, images or a long video with sections → `/video-assemble` (timeline). Nothing filmed → `/video-generate`. Full edit of raw footage → `/video-edit`.
+
 ## Building the plan
 - If the person names the effects ("zoom on *dinero* and the price at the end"), build those layers.
 - If they ask to "edit it" or for a "full edit", the base is `clean-voice` + `cut-silences` over the whole video, plus 3 to 6 point effects on top. Captions and animated text come from the **pixel-pop-type** plugin.

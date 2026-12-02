@@ -10,3 +10,4 @@ jobs:
           node-version: 20
       - run: node scripts/validate.mjs
       - run: bash scripts/build-web-zips.sh
+      - run: bash scripts/sync-engine.sh --check

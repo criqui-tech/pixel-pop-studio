@@ -10,8 +10,8 @@ los pone cada proyecto en su carpeta `.pixelpop/` (el comando `/brand` la crea p
 
 | Plugin | Para qué | Estado |
 |---|---|---|
-| `pixel-pop-studio` | Investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, imágenes (posts, carruseles, banners, flyers, miniaturas) y revisión | Estrategia lista · imágenes en progreso |
-| `pixel-pop-video` | Editor de video: efectos, transiciones, motion graphics, lower thirds, banners de redes, B-roll, música y SFX, clips generados con IA | En progreso |
+| `pixel-pop-studio` | Investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, imágenes (posts, carruseles, banners, flyers, miniaturas) y revisión | Listo |
+| `pixel-pop-video` | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | Listo (v0.2) |
 | `pixel-pop-type` | Subtítulos animados y textos en pantalla con las fuentes de tu marca | En progreso |
 
 ## Instalar
@@ -59,7 +59,8 @@ escribe `criqui-tech/pixel-pop-studio` → Sincronizar. Luego busca cada plugin 
 ```
 .claude-plugin/marketplace.json
 plugins/pixel-pop-studio/   STUDIO.md · knowledge/ (reglas) · skills/ · templates/.pixelpop/ · setup.sh
-plugins/pixel-pop-video/    (motor de video, en progreso)
+plugins/pixel-pop-video/    EDITOR.md · skills/ · engine/ y library/ (copias sincronizadas) · setup.sh
+engine/                     motor de video (fuente): render.mjs · assemble.mjs · audio/ · providers/
 plugins/pixel-pop-type/     (tipografía, en progreso)
 library/audio/{music,sfx}/  tu música y efectos libres de derechos (Git LFS)
 scripts/                    validate.mjs · build-web-zips.sh
@@ -69,6 +70,7 @@ scripts/                    validate.mjs · build-web-zips.sh
 
 ```
 node scripts/validate.mjs          # valida manifiestos y skills
+bash scripts/sync-engine.sh        # copia engine/ y library/audio a los plugins (antes de publicar)
 bash scripts/build-web-zips.sh     # empaqueta skills para claude.ai web
 ```
 

@@ -153,6 +153,57 @@ To cut out or follow an **object** (a dish, a product, a document) the engine us
 - The engine uses the GPU when available (Mac: CoreML; Windows: DirectML; NVIDIA: CUDA) and falls back to the CPU. The console prints `accelerator: ...`.
 - If a machine runs out of memory, lower the render threads with `PIXELPOP_THREADS=2`. To force the CPU: `PIXELPOP_CPU=1`.
 
+## Three paths: recorded, generated, mixed (decided by the script)
+- **Recorded** (`/video-edit`): one clip → `render.mjs` with a plan; several clips or B-roll → `assemble.mjs`.
+- **Generated** (`/video-generate`): AI clips from the provider (`ENGINE/providers/pixelpop gen video …`, always `--dry-run` first and an explicit OK before spending) joined with `assemble.mjs`.
+- **Mixed** (`/video-assemble`): recorded + generated + images + color cards in one `timeline.json`.
+If `content/pieces/<slug>/script.md` exists, its shot list (REC / GEN / MG / BROLL) is the plan.
+
+## Multi-clip timeline (`assemble.mjs`)
+`cd ENGINE && node assemble.mjs <timeline.json> <out.mp4> [--map] [--still 1.5,3] [--draft]`
+```json
+{
+  "format": "vertical", "fps": 30, "style": {},
+  "clips": [
+    {"src": "raw/intro.mp4", "in": 0.5, "out": 6.2, "transition": {"type": "crossfade", "duration": 0.4}},
+    {"src": "assets/gen/shot2.mp4", "mute": true, "transition": {"type": "whip-pan"}},
+    {"image": "assets/product.png", "duration": 3, "motion": "push-in"},
+    {"color": "#111111", "duration": 1.2}
+  ],
+  "broll": [{"src": "raw/broll/city.mp4", "at": 4.0, "duration": 2.5}],
+  "voiceover": {"src": "vo.wav", "at": 0},
+  "layers": [{"effect": "lower-third", "from": 0.5, "to": 3.5, "title": "Ana", "subtitle": "Fundadora"}]
+}
+```
+- Clip times (`in`/`out`) are in each clip's own seconds. **Layers, B-roll, voice-over, music and SFX are in OUTPUT seconds**: run `--map` first to see where every clip lands (transitions overlap clips).
+- Every clip is scaled to the format (`fit`: `cover` crops, `contain` pads). Images get a slow camera move (`motion`: `push-in`, `push-out`, `pan-left`, `pan-right`, `none`). Clips without audio get silence; `mute: true` drops a clip's audio; `volume` scales it.
+- B-roll is picture only (the main audio keeps playing) and fades in/out in 0.2 s.
+- `layers` accept every effect in this guide (they are rendered by `render.mjs` over the assembled video). Effects that use time remapping (`slow-mo`, `freeze`…) and `cut-silences` should be applied to the individual clip first with `render.mjs`, then the result used as a clip.
+- The output is written with a `<out>.map.json` next to it (clip positions), useful for captions and chapters.
+
+## Transitions
+Each clip's `transition` goes into the next clip. ffmpeg transitions: `crossfade`, `dissolve`, `dip-black`, `dip-white`, `slide-left|right|up|down`, `push-left|right|up|down`, `wipe-left|right|up|down`, `circle-open`, `circle-close`, `zoom-in`, `pixelize`, `radial`, `blur`, `squeeze`, `diagonal`. Engine-drawn over a hard cut: `whip-pan`, `glitch`, `flash`, `zoom-transition`, `light-leak`, `film-burn` (also usable as layers inside a single video). Pick by energy (calm: crossfade/dissolve/light-leak · medium: slide/push/wipe · hype: whip-pan/glitch/flash/film-burn); max 2–3 families per video.
+
+## Production graphics (long videos)
+| `effect` | What it does | Options |
+|---|---|---|
+| `lower-third` | Name + role (or topic) bar sliding in, never over the face | `title`, `subtitle`, `side`, `look` (bar/pill/minimal), `y` |
+| `social-banner` | Handles + no-pressure follow invite | `handles` [{platform, handle}], `text`, `position` (top/bottom) |
+| `progress-bar` | Thin bar that fills, with step markers | `position`, `height`, `markers` (seconds) |
+| `chapter-card` | Section separator, full screen or band | `number`, `title`, `subtitle`, `mode` (full/band) |
+| `end-screen` | Single CTA + logo + handle | `cta`, `subtitle`, `handle`, `logo_file`, `background` (brand/blur) |
+| `light-leak` | Warm light sweep over a cut (0.5–1 s) | `color`, `intensity` |
+| `film-burn` | Film burn flash over a cut (0.4–0.8 s) | `intensity` |
+Handles and contact data come from `.pixelpop/config.json`; CTAs follow the studio's CTA rules (one per piece).
+
+## Audio library (music and SFX)
+- `PY ENGINE/audio/library.py where | index [--bpm] | search music|sfx "<words>" [--min s] [--max s] [--bpm n] | license <file> | make-sfx "<description>" out.wav`
+- Search order: brand audio (`.pixelpop/assets/audio`) → `config.json audioLibraryDir` → `$PIXELPOP_AUDIO` → the library recorded by `setup.sh` (`ENGINE/.library`: the plugin's or repo's `library/audio`). Folders are tags (`music/calm`, `sfx/whoosh`).
+- Use found files directly: `{"effect": "music", "music_file": "<path>"}` and in `sfx` sounds `{"file": "<path>", "at": 3.2}` (built-in `type`s still work).
+- No match → `make-sfx` with earshot (optional install: `setup.sh --with-earshot`, ~350 MB, ask first) → built-in sounds.
+- Sound timing: hits start ~80 ms before the picture change; whooshes peak on the fastest frame; 4–8 SFX per 30 s; music ducks under the voice; final mix −14 LUFS / −1 dBTP (automatic).
+- Write `credits.md` in the piece folder with `license` output for every third-party file. NC/ND/SA licenses are not allowed.
+
 ## Fallbacks (handled automatically)
 - **Headless browser**: Remotion downloads its own chrome-headless-shell. If that is blocked, `setup.sh` finds an installed chrome-headless-shell, Chromium or Chrome (or `@sparticuz/chromium` on Linux) and writes it to `ENGINE/.browser`. `PIXELPOP_BROWSER=<path>` overrides it. `WARN_NO_BROWSER` means renders will fail: install Chrome or Chromium and run `setup.sh` again.
 - **Transcription**: faster-whisper by default; if its models can't be downloaded, NVIDIA Parakeet v3 via sherpa-onnx (`WARN_ASR_PARAKEET`). Force it with `PIXELPOP_ASR=parakeet`.

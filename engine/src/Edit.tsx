@@ -12,6 +12,7 @@ import { NameTag, Stat, TitleHook, Callouts, SizesColors, nameTagSounds, statSou
 import { Captions } from "./effects/captions";
 import { DataChart, LogoSting, UiMockup, TierList, GlassWidgets, chartSounds, logoSounds, mockupSounds, tierSounds, widgetsSounds } from "./effects/motion";
 import { OBJECT_EFFECTS, TrackLabel, Magnify, Parallax3D, objectSounds } from "./effects/objects";
+import { LowerThird, SocialBanner, ProgressBar, ChapterCard, EndScreen, LightLeak, FilmBurn, lowerThirdSounds, socialBannerSounds, chapterSounds, endScreenSounds, lightSounds } from "./effects/production";
 import { BeforeAfter, Compare, CtaButton, ProductCard, Steps, Location, beforeAfterSounds, compareSounds, ctaSounds, cardSounds, stepsSounds, locationSounds } from "./effects/business";
 
 // Graphic effects (drawn over the video; they don't move with the camera).
@@ -42,6 +43,14 @@ const GRAPHICS: Record<string, Graphic> = {
   magnify: g(Magnify, objectSounds),
   "track-label": g(TrackLabel, objectSounds),
   "parallax-3d": g(Parallax3D, objectSounds),
+  // production graphics (long videos) and light transitions
+  "lower-third": g(LowerThird, lowerThirdSounds),
+  "social-banner": g(SocialBanner, socialBannerSounds),
+  "progress-bar": g(ProgressBar),
+  "chapter-card": g(ChapterCard, chapterSounds),
+  "end-screen": g(EndScreen, endScreenSounds),
+  "light-leak": g(LightLeak, lightSounds),
+  "film-burn": g(FilmBurn, lightSounds),
   // internal layers created by timing.mjs (freeze, rewind, speed labels)
   _freeze: g(Freeze, timeSounds),
   _vhs: g(Vhs, timeSounds),
@@ -64,8 +73,8 @@ export const Edit: React.FC<Plan> = (plan) => {
   const sx = plan.layers.find((c) => c.effect === "sfx");
   const level = sx ? ({ subtle: 0.6, medium: 1, strong: 1.4 } as Record<string, number>)[String(sx.level ?? "medium")] ?? 1 : 1;
   const extra: SfxPlan[] = sx ? [
-    ...((Array.isArray(sx.sounds) ? sx.sounds : []) as { type?: string; at?: number; vol?: number }[])
-      .filter((x) => typeof x.at === "number").map((x) => ({ file: `${String(x.type ?? "whoosh").replace(/\.wav$/, "")}.wav`, at: x.at as number, vol: x.vol ?? 0.5 })),
+    ...((Array.isArray(sx.sounds) ? sx.sounds : []) as { type?: string; at?: number; vol?: number; src?: string }[])
+      .filter((x) => typeof x.at === "number").map((x) => ({ file: `${String(x.type ?? "whoosh").replace(/\.wav$/, "")}.wav`, at: x.at as number, vol: x.vol ?? 0.5, src: x.src })),
     ...(sx.on_cuts !== false ? plan.layers.filter((c) => c.effect === "_alternate").flatMap((c) => ((c.cuts ?? []) as number[]).map((at) => ({ file: "swoosh_down.wav", at: at - 0.04, vol: 0.18 }))) : []),
   ] : [];
   const sounds = plan.sound === false ? [] : [...plan.layers.flatMap(soundsOf), ...extra].map((x) => ({ ...x, vol: Math.min(1, (x.vol ?? 0.5) * level) }));

@@ -26,10 +26,24 @@ HOME_DIR="${PIXELPOP_HOME:-$HOME/.pixelpop}"
 DEST="$HOME_DIR/engine"
 VERSION="$(cat "$SRC/VERSION")"
 
+# optional: earshot (MIT) synthesizes sound effects that the audio library doesn't have
+if [ "${1:-}" = "--with-earshot" ]; then
+  VP="$DEST/.venv/bin/pip"; [ -x "$VP" ] || VP="$DEST/.venv/Scripts/pip.exe"
+  [ -x "$VP" ] || { echo "Run setup.sh first (the engine is not installed yet)."; exit 1; }
+  "$VP" install -q "earshot @ git+https://github.com/Leonxlnx/earshot" && echo "EARSHOT_READY" || echo "EARSHOT_FAILED"
+  exit 0
+fi
+# remember where the royalty-free audio library is (plugin copy, repo checkout or the user's override); re-done every run
+record_library() {
+  for d in "${PIXELPOP_AUDIO:-}" "$PLUGIN/library/audio" "$SRC/../library/audio"; do
+    if [ -n "$d" ] && [ -d "$d" ]; then (cd "$d" && pwd) > "$DEST/.library"; return; fi
+  done
+}
 if [ "$1" != "--force" ] && [ -f "$DEST/VERSION" ] && [ "$(cat "$DEST/VERSION")" = "$VERSION" ] \
    && [ -d "$DEST/node_modules" ] && [ -d "$DEST/.venv" ] && [ -f "$DEST/.ready" ]; then
   # refresh the guide in case only the plugin docs changed
   [ -f "$PLUGIN/EDITOR.md" ] && cp "$PLUGIN/EDITOR.md" "$DEST/EDITOR.md" 2>/dev/null || true
+  record_library
   cat "$DEST/.warnings" 2>/dev/null || true
   echo "READY"; exit 0
 fi
@@ -52,6 +66,7 @@ warn() { echo "$*" | tee -a "$WARN"; }
 # copy the engine (keeps downloaded models, node_modules, .venv and the cache)
 ( cd "$SRC" && tar --exclude=./node_modules --exclude=./.venv --exclude=./.cache --exclude='./public/_in_*' -cf - . ) | ( cd "$DEST" && tar -xf - )
 [ -f "$PLUGIN/EDITOR.md" ] && cp "$PLUGIN/EDITOR.md" "$DEST/EDITOR.md"
+record_library
 cd "$DEST"
 
 echo "1/4 Animation engine (Remotion)..."

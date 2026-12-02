@@ -17,3 +17,6 @@ with duration, loudness, BPM and tags.
 - Record the source and license of every file in `LICENSES.md` (one line per file or folder).
 
 Audio files are stored with Git LFS (see `.gitattributes`).
+
+After adding audio, run `bash scripts/sync-engine.sh` so the copy inside the `pixel-pop-video` plugin
+(what users get when they install from GitHub) is updated, then commit both.
