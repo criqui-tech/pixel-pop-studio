@@ -11,8 +11,8 @@ los pone cada proyecto en su carpeta `.pixelpop/` (el comando `/brand` la crea p
 | Plugin | Para qué | Estado |
 |---|---|---|
 | `pixel-pop-studio` | Investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, imágenes (posts, carruseles, banners, flyers, miniaturas) y revisión | Listo |
-| `pixel-pop-video` | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | Listo (v0.3) |
-| `pixel-pop-type` | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), .srt y subtítulos traducidos, con las fuentes de tu marca (+44 fuentes libres) | Listo (v0.3) |
+| `pixel-pop-video` | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | Listo (v0.3.1) |
+| `pixel-pop-type` | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), .srt y subtítulos traducidos, con las fuentes de tu marca (+44 fuentes libres) | Listo (v0.3.1) |
 
 ## Instalar
 
@@ -27,8 +27,11 @@ escribe `criqui-tech/pixel-pop-studio` → Sincronizar. Luego busca cada plugin 
 /plugin install pixel-pop-type@pixel-pop-studio
 ```
 
-**claude.ai web (solo estrategia y copy):** descarga los `.zip` de `dist/web/` (o genéralos con
-`bash scripts/build-web-zips.sh`) y súbelos en Configuración → Capacidades → Skills.
+**claude.ai web (solo estrategia y copy):** genera los `.zip` con `bash scripts/build-web-zips.sh` (quedan en `dist/web/`)
+y súbelos en Configuración → Capacidades → Skills.
+
+**¿No eres técnico?** Lee la [guía paso a paso](docs/GUIDE.es.md): instalación, primer uso, recetas, música, costos de IA y
+qué hacer si algo falla.
 
 ## Primer uso
 
@@ -37,6 +40,12 @@ escribe `criqui-tech/pixel-pop-studio` → Sincronizar. Luego busca cada plugin 
 2. Escribe **`/brand`**. Claude busca tu sistema de diseño en el proyecto (Tailwind, variables CSS, tokens, brand book)
    y te hace unas pocas preguntas sobre tu voz y tu audiencia.
 3. Pide lo que necesites: **`/studio`** "un carrusel sobre los 3 errores al comprar tu primer carro", o usa cada comando.
+
+## Si algo falla
+
+Escribe **`/studio-setup`**: revisa herramientas, plugins, motor de video, API key y la marca del proyecto, arregla lo que
+puede y te muestra una tabla con lo que está listo. Si el computador tiene restricciones (por ejemplo, descargas bloqueadas),
+usa el [mensaje de configuración de respaldo](docs/GUIDE.es.md#mensaje-de-configuración-de-respaldo) de la guía.
 
 ## Comandos (pixel-pop-studio)
 
@@ -75,6 +84,7 @@ plugins/pixel-pop-video/    EDITOR.md · skills/ · engine/ y library/ (copias s
 engine/                     motor de video (fuente): render.mjs · assemble.mjs · srt.mjs · fonts.mjs · audio/ · providers/
 plugins/pixel-pop-type/     TYPE.md · skills/ · engine/ (copia sincronizada) · setup.sh
 library/audio/{music,sfx}/  tu música y efectos libres de derechos (Git LFS)
+docs/GUIDE.es.md            guía para personas no técnicas
 scripts/                    validate.mjs · build-web-zips.sh
 ```
 
@@ -82,6 +92,8 @@ scripts/                    validate.mjs · build-web-zips.sh
 
 ```
 node scripts/validate.mjs          # valida manifiestos y skills
+node engine/smoke.mjs /tmp/smoke   # prueba rápida del motor (imágenes de control + borrador)
+node plugins/pixel-pop-studio/compose/test/run.mjs   # prueba del compositor de imágenes
 bash scripts/sync-engine.sh        # copia engine/ y library/audio a los plugins (antes de publicar)
 bash scripts/build-web-zips.sh     # empaqueta skills para claude.ai web
 ```

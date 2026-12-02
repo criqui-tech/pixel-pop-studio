@@ -58,7 +58,7 @@ for v in python3.12 python3.11 python3.13 python3.10 python3 python; do
 done
 [ -n "$PY" ] || { echo "MISSING_PYTHON (install Python 3.10 or newer from python.org)"; exit 1; }
 
-echo "Preparing the Pixel Pop video engine (first time only, 2 to 5 minutes)..."
+echo "Preparing the Pixel Pop video engine (first time only: 10 to 40 minutes depending on the connection, about 2 GB)..."
 mkdir -p "$DEST"
 rm -f "$DEST/.ready"
 WARN="$DEST/.warnings"; : > "$WARN"

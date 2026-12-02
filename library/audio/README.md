@@ -8,7 +8,7 @@ sfx/     sound effects     (e.g. sfx/whoosh/whoosh-fast-01.wav)
 ```
 
 Use sub-folders as tags (`music/calm`, `music/energetic`, `sfx/whoosh`, `sfx/pop`, `sfx/impact`, `sfx/ui`...).
-Run `/audio-index` (or `python3 engine/audio/index_library.py library/audio`) to build `manifest.json`
+Ask for `/audio-library` (or run `python3 engine/audio/library.py index --bpm`) to build `manifest.json`
 with duration, loudness, BPM and tags.
 
 ## Licensing rules
