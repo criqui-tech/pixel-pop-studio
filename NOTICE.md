@@ -65,7 +65,9 @@ Sound effects in `engine/public/sfx/` and textures in `engine/public/textures/` 
 
 ## Audio tooling and references
 - **earshot** — Copyright (c) Leonxlnx, MIT License. https://github.com/Leonxlnx/earshot
-  Optional runtime dependency (installed with pip), not vendored. Sound timing and level rules in
+  Runtime dependency, not vendored: `setup.sh` installs it with pip at the v1.0.0 commit, with its `listen` extra. Its two
+  listening models are downloaded by earshot itself from Hugging Face on the user's machine (`laion/larger_clap_general` and
+  `MIT/ast-finetuned-audioset-10-10-0.4593`; see earshot's README for their terms). Sound timing and level rules in
   `plugins/pixel-pop-studio/knowledge/motion-graphics.md` are adapted from its documentation.
 - **uisfx** sounds (Yuki Capital) — CC0 1.0, code MIT. https://github.com/romainsimon/uisfx Not vendored: they arrive inside
   real-sfx (see below).

@@ -16,7 +16,7 @@ Run `bash "STUDIO/setup.sh"`.
 
 ## 2. Video and typography plugins
 Run `bash "STUDIO/setup.sh" --plugins`. For each plugin with a path, run `bash "<path>/setup.sh"` and wait for `READY`.
-- The first run installs the shared engine in `~/.pixelpop/engine` (10–40 minutes depending on the connection, ~2 GB of tools and models): say it happens only once, and run it in the background if your tool allows long commands.
+- The first run installs the shared engine in `~/.pixelpop/engine` (10–40 minutes depending on the connection, ~3.5 GB of tools and models): say it happens only once, and run it in the background if your tool allows long commands.
 - Both plugins share one engine: run the second one after the first finishes.
 - `WARN_*` lines are informational (see "Fallbacks").
 - If a plugin is `NOT_INSTALLED`, just mention what it adds (video editing / captions) and how to add it (Customize → Plugins → Pixel Pop Studio, or `/plugin install pixel-pop-video@pixel-pop-studio`).

@@ -5,8 +5,13 @@ Usage (run with the engine's python, or any python3 with ffmpeg on PATH):
   library.py where   [--project DIR]                       -> prints the library folders that will be searched
   library.py index   [--project DIR] [--bpm]               -> writes manifest.json in each library (duration, LUFS, tags, bpm)
   library.py search  music|sfx QUERY [--min S] [--max S] [--bpm N] [--limit N] [--project DIR] [--online|--offline]
+                     [--hear "DESCRIPTION"] [--no-listen]
                                                            -> JSON list of matches, best first. With no local match it
-                                                              lists Openverse candidates ("online": true; get one with fetch)
+                                                              lists Openverse candidates ("online": true; get one with fetch).
+                                                              earshot listens to every candidate (online ones are downloaded
+                                                              to a cache first) and adds "heard": how well it fits the words
+  library.py ears    ARGS...                               -> runs earshot (the ears: describe, match, rank, find, ab, realness,
+                                                              measure, timeline, sheet, critique...) from the engine's install
   library.py online  music|sfx QUERY [--min S] [--max S] [--limit N]
                                                            -> Openverse candidates only (CC0, public domain or CC-BY)
   library.py fetch   OPENVERSE_ID music|sfx [--tag NAME]   -> downloads that sound into the personal library, records its
@@ -30,6 +35,10 @@ Library folders, in priority order (first match wins on ties):
 When none of them has a match, `search` asks Openverse (https://api.openverse.org/v1/, sources Freesound and Jamendo) for
 CC0 / public-domain / CC-BY audio; `fetch` saves the chosen one in the personal library so the next search finds it locally.
 PIXELPOP_OFFLINE=1 (or --offline) turns the online step off.
+
+Ears: nobody running this can hear, so every pick is checked by earshot's listening models when they are installed
+(setup.sh installs them). `search` orders candidates by what was heard, not by their names; without earshot the result says
+"heard": null and stderr prints EARS_UNAVAILABLE. --no-listen (or PIXELPOP_NO_LISTEN=1) skips listening for speed.
 Layout: music/<tag>/<file>, sfx/<tag>/<file>. Sub-folder names and file names are the tags.
 
 catalog.json (next to LICENSES.md) lists audio that may be used but not redistributed (e.g. Pixabay): the repo ships only
@@ -191,7 +200,9 @@ def search(kind, query, project=None, dmin=None, dmax=None, target_bpm=None, lim
             if dmax is not None and f["duration"] > dmax:
                 continue
             tags = set(f["tags"])
-            score = sum(2 if w in tags else (1 if any(w in t or t in w for t in tags) else 0) for w in q)
+            # partial matches need 3+ letters on both sides: a one-letter tag would match every query
+            near = lambda w: len(w) > 2 and any(len(t) > 2 and (w in t or t in w) for t in tags)
+            score = sum(2 if w in tags else (1 if near(w) else 0) for w in q)
             if q and score == 0:
                 continue
             if target_bpm and f.get("bpm"):
@@ -331,7 +342,7 @@ def online(kind, query, dmin=None, dmax=None, limit=8):
             continue
         out.append({"online": True, "id": r["id"], "kind": kind, "title": r.get("title"), "creator": r.get("creator"),
                     "license": lic, "duration": dur, "source": r.get("source"), "page": r.get("foreign_landing_url"),
-                    "fetch": f"library.py fetch {r['id']} {kind}"})
+                    "url": r["url"], "fetch": f"library.py fetch {r['id']} {kind}"})
     return out[:limit]
 
 
@@ -353,7 +364,11 @@ def fetch(ident, kind, tag=None):
     full = os.path.join(lib, rel)
     if not os.path.isfile(full):
         os.makedirs(os.path.dirname(full), exist_ok=True)
-        curl(r["url"], out=full + ".part", timeout=180)
+        cached = audition_path(r)
+        if os.path.isfile(cached):
+            shutil.copyfile(cached, full + ".part")
+        else:
+            curl(r["url"], out=full + ".part", timeout=180)
         if probe(full + ".part") <= 0:
             os.remove(full + ".part")
             return {"error": "DOWNLOAD_NOT_AUDIO", "page": r.get("foreign_landing_url")}
@@ -402,11 +417,72 @@ def get_real_sfx(force=False):
     return {"real_sfx": skill, "library": lib, "files": n, "commit": REAL_SFX_COMMIT}
 
 
+def earshot_exe():
+    """The engine's own earshot first (the version setup.sh pinned), then one on PATH."""
+    for rel in (("bin", "earshot"), ("Scripts", "earshot.exe")):
+        venv = os.path.join(ENGINE, ".venv", *rel)
+        if os.path.isfile(venv):
+            return venv
+    return shutil.which("earshot")
+
+
+def heard(description, files):
+    """earshot's reading of each file against the words: {realpath: {"z", "verdict", "sounds_like"}}.
+    Returns None when earshot or its listening models are missing (the caller then says the pick was not listened to)."""
+    exe = earshot_exe()
+    if not exe or not files:
+        return None
+    try:
+        r = subprocess.run([exe, "rank", description, *files, "--json"], capture_output=True, text=True, timeout=900)
+        data = json.loads(r.stdout[r.stdout.index("{"):])
+    except Exception:
+        return None
+    out = {}
+    for x in data.get("results", []):
+        out[os.path.realpath(x["path"])] = {"z": x.get("z"), "verdict": x.get("verdict"),
+                                            "sounds_like": x.get("sounds_most_like")}
+    return out or None
+
+
+def audition_path(item):
+    """Where an online candidate is kept while it is only being listened to (fetch reuses it)."""
+    return os.path.join(home(), "cache", "audition", item["id"] + ".audio")
+
+
+def listen_to(hits, description):
+    """Adds "heard" to every candidate and puts the best-sounding first. Online candidates are downloaded to the cache."""
+    files = {}
+    for h in hits:
+        if h.get("online"):
+            path = audition_path(h)
+            if not os.path.isfile(path):
+                try:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    curl(h["url"], out=path + ".part", timeout=180)
+                    os.replace(path + ".part", path)
+                except Exception:
+                    continue
+            files[h["id"]] = path
+        elif h.get("file"):
+            files[h["path"] + "@" + h["file"]] = h["file"]
+    got = heard(description, list(files.values())) if files else None
+    if got is None:
+        for h in hits:
+            h["heard"] = None
+        print("EARS_UNAVAILABLE (candidates were NOT listened to: they are ordered by name only; "
+              "install the ears with setup.sh --with-earshot)", file=sys.stderr)
+        return hits
+    for h in hits:
+        key = h["id"] if h.get("online") else h.get("path", "") + "@" + h.get("file", "")
+        h["heard"] = got.get(os.path.realpath(files[key])) if key in files else None
+    # what was heard decides the order inside each group; files already on disk stay ahead of online ones
+    z = lambda h: (h.get("heard") or {}).get("z")
+    hits.sort(key=lambda h: (bool(h.get("online")), -(z(h) if z(h) is not None else -99)))
+    return hits
+
+
 def make_sfx(desc, out):
-    exe = shutil.which("earshot")
-    venv = os.path.join(ENGINE, ".venv", "bin", "earshot")
-    if not exe and os.path.isfile(venv):
-        exe = venv
+    exe = earshot_exe()
     if not exe:
         print("EARSHOT_MISSING: install with: <engine>/.venv/bin/pip install 'earshot @ git+https://github.com/Leonxlnx/earshot'"
               " (or run the video plugin's setup.sh --with-earshot)", file=sys.stderr)
@@ -437,19 +513,38 @@ def main():
         f = lambda k: float(arg(k)) if arg(k) else None
         limit = int(arg("--limit", 8))
         hits = search(sys.argv[2], sys.argv[3], project, f("--min"), f("--max"), f("--bpm"), limit)
-        if ("--online" in sys.argv or not hits) and not offline():
+        listen = "--no-listen" not in sys.argv and os.environ.get("PIXELPOP_NO_LISTEN", "") in ("", "0")
+        words_heard = arg("--hear") or sys.argv[3]
+        if hits and listen:
+            hits = listen_to(hits, words_heard)
+        # "found" means it SOUNDS right when there are ears (strong or plausible); without ears, a name match has to do
+        ears = any(h.get("heard") for h in hits)
+        found = any((h.get("heard") or {}).get("verdict") in ("strong", "plausible") for h in hits) if ears else bool(hits)
+        if ("--online" in sys.argv or not found) and not offline():
             try:
-                hits += online(sys.argv[2], sys.argv[3], f("--min"), f("--max"), limit)
+                more = online(sys.argv[2], sys.argv[3], f("--min"), f("--max"), limit)
+                hits += listen_to(more, words_heard) if (more and listen) else more
             except Exception as e:  # no network: the local answer still stands
                 print(f"ONLINE_UNAVAILABLE {e}", file=sys.stderr)
+        for h in hits:
+            h.pop("url", None)
         print(json.dumps(hits, indent=1, ensure_ascii=False))
+    elif cmd == "ears":
+        exe = earshot_exe()
+        if not exe:
+            print("EARS_UNAVAILABLE (earshot is not installed: run the video plugin's setup.sh --with-earshot)")
+            return 2
+        return subprocess.run([exe, *sys.argv[2:]]).returncode
     elif cmd == "online":
         if len(sys.argv) < 4 or sys.argv[2] not in ("music", "sfx"):
             print("usage: library.py online music|sfx QUERY")
             return 1
         f = lambda k: float(arg(k)) if arg(k) else None
         try:
-            print(json.dumps(online(sys.argv[2], sys.argv[3], f("--min"), f("--max"), int(arg("--limit", 8))), indent=1, ensure_ascii=False))
+            found = online(sys.argv[2], sys.argv[3], f("--min"), f("--max"), int(arg("--limit", 8)))
+            for h in found:
+                h.pop("url", None)
+            print(json.dumps(found, indent=1, ensure_ascii=False))
         except Exception as e:
             print(f"ONLINE_UNAVAILABLE {e}")
             return 1

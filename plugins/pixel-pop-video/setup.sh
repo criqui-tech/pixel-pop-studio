@@ -13,6 +13,8 @@
 #   WARN_BROWSER_FALLBACK <p>   Remotion's headless Chrome download failed: using an installed browser at <p>
 #   WARN_NO_BROWSER             no headless browser available: renders will fail until one is installed
 #   WARN_REAL_SFX_UNAVAILABLE   real-sfx (CC0 interface sounds) could not be downloaded: Openverse and the built-in sounds still work
+#   WARN_EARS_UNAVAILABLE       earshot's listening models are missing: audio is picked by name, not by how it sounds
+#   WARN_EARSHOT_UNAVAILABLE    earshot could not be installed at all: no listening and no synthesized sound effects
 #
 # Fixes from the reference project's "configuration message" are baked in here and in the engine:
 #   headless Chrome fallback, Whisper→Parakeet v3 fallback, SAM availability warning, and the
@@ -27,11 +29,23 @@ HOME_DIR="${PIXELPOP_HOME:-$HOME/.pixelpop}"
 DEST="$HOME_DIR/engine"
 VERSION="$(cat "$SRC/VERSION")"
 
-# optional: earshot (MIT) synthesizes sound effects that the audio library doesn't have
+# earshot (MIT, not vendored, pinned to v1.0.0) is the EARS of the audio skills: nobody running them can hear, so every music
+# or sound-effect pick is listened to by its two open models (CLAP + an AudioSet tagger, CPU only, ~1.1 GB to download).
+# It also synthesizes sound effects the libraries don't have. Installed with the engine; --with-earshot retries it.
+EARSHOT_REF="7a7f7c5c70d4a763a1eca4b3666af7c77e313f97"
+install_ears() { # $1 = the engine's python. 0 = ears ready, 2 = earshot without ears, 1 = nothing
+  if "$1" -m pip install -q "earshot[listen] @ git+https://github.com/Leonxlnx/earshot@$EARSHOT_REF"; then
+    "$1" -m earshot doctor --fetch >/dev/null 2>&1 && return 0
+    return 2
+  fi
+  "$1" -m pip install -q "earshot @ git+https://github.com/Leonxlnx/earshot@$EARSHOT_REF" && return 2
+  return 1
+}
 if [ "${1:-}" = "--with-earshot" ]; then
-  VP="$DEST/.venv/bin/pip"; [ -x "$VP" ] || VP="$DEST/.venv/Scripts/pip.exe"
-  [ -x "$VP" ] || { echo "Run setup.sh first (the engine is not installed yet)."; exit 1; }
-  "$VP" install -q "earshot @ git+https://github.com/Leonxlnx/earshot" && echo "EARSHOT_READY" || echo "EARSHOT_FAILED"
+  VPY="$DEST/.venv/bin/python"; [ -x "$VPY" ] || VPY="$DEST/.venv/Scripts/python.exe"
+  [ -x "$VPY" ] || { echo "Run setup.sh first (the engine is not installed yet)."; exit 1; }
+  rc=0; install_ears "$VPY" || rc=$?
+  case $rc in 0) echo "EARSHOT_READY" ;; 2) echo "EARSHOT_NO_EARS (it makes sounds; the listening models did not download)" ;; *) echo "EARSHOT_FAILED" ;; esac
   exit 0
 fi
 # real-sfx (Clipwing, MIT scripts + uisfx CC0 sounds, not vendored): fetched at a pinned commit; its interface-sound pack is
@@ -67,7 +81,7 @@ for v in python3.12 python3.11 python3.13 python3.10 python3 python; do
 done
 [ -n "$PY" ] || { echo "MISSING_PYTHON (install Python 3.10 or newer from python.org)"; exit 1; }
 
-echo "Preparing the Pixel Pop video engine (first time only: 10 to 40 minutes depending on the connection, about 2 GB)..."
+echo "Preparing the Pixel Pop video engine (first time only: 10 to 40 minutes depending on the connection, about 3.5 GB)..."
 mkdir -p "$DEST"
 rm -f "$DEST/.ready"
 WARN="$DEST/.warnings"; : > "$WARN"
@@ -147,6 +161,13 @@ fi
 # fallback sounds for people without an audio library: real-sfx's CC0 interface pack (a few MB, needs git)
 "$VPY" audio/library.py get-real-sfx >/dev/null 2>&1 \
   || warn "WARN_REAL_SFX_UNAVAILABLE (interface sounds come from Openverse or the built-in ones; retry: setup.sh --with-real-sfx)"
+# ears: earshot + its listening models (the biggest download after the engine itself)
+echo "   Ears for music and sound effects (earshot, about 1.5 GB)..."
+rc=0; install_ears "$VPY" || rc=$?
+case $rc in
+  2) warn "WARN_EARS_UNAVAILABLE (audio is picked by name, not by how it sounds; retry: setup.sh --with-earshot)" ;;
+  1) warn "WARN_EARSHOT_UNAVAILABLE (no listening and no synthesized sound effects; retry: setup.sh --with-earshot)" ;;
+esac
 
 echo "4/4 Headless browser for rendering..."
 # Default: Remotion's own chrome-headless-shell. If that download is blocked, use an installed browser.

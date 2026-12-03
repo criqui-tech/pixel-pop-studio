@@ -67,7 +67,7 @@ Cuando salgan mejoras: en la app, **Personalizar → Plugins → Pixel Pop Studi
    vacía, por ejemplo `Mi marca`).
 2. Escribe **`/studio-setup`**. Claude:
    - instala lo que falte en tu computador,
-   - prepara el editor de video (tarda de 10 a 40 minutos según tu conexión y descarga unos 2 GB, solo la primera vez),
+   - prepara el editor de video (tarda de 10 a 40 minutos según tu conexión y descarga unos 3,5 GB, solo la primera vez),
    - te pregunta si quieres conectar APIMart y guarda tu clave **solo en tu computador**,
    - hace una prueba corta y te muestra una tabla con lo que quedó listo.
 3. Escribe **`/brand`**. Claude busca tu marca en la carpeta (colores, fuentes, logo, textos de tu web) y te hace pocas
@@ -204,7 +204,9 @@ Organiza por carpetas, porque los nombres de las carpetas sirven de etiquetas: `
 
 **Solo música con licencia que permita usarla:** CC0, CC-BY (Claude escribe el crédito en `credits.md`), música comprada o
 grabada por ti. **No** sirve música con licencias "NC" (no comercial), "ND" o "SA", ni canciones bajadas de YouTube o Spotify.
-Si falta un efecto de sonido, Claude puede crearlo con *earshot* (opcional, se instala aparte).
+Si falta un efecto de sonido, Claude puede crearlo con *earshot*, que además le sirve de **oídos**: Claude no puede oír, así
+que earshot escucha cada música o efecto antes de proponértelo y te dice qué tan bien encaja ("coincidencia fuerte",
+"plausible", "débil"). Lo que suene bien te lo muestra con su enlace para que tú decidas el gusto.
 
 ---
 
@@ -250,7 +252,7 @@ Primero escribe **`/studio-setup`**: revisa todo, arregla lo que puede y te dice
 | Lo que ves | Qué hacer |
 |---|---|
 | "Falta Node / Python / ffmpeg" | Claude lo instala. Si tu computador pide contraseña, escríbela. En Windows puede pedir abrir una terminal nueva. |
-| La primera edición tarda mucho | Es normal la primera vez: instala herramientas y modelos (unos 2 GB, de 10 a 40 minutos). Después es mucho más rápido. |
+| La primera edición tarda mucho | Es normal la primera vez: instala herramientas y modelos (unos 3,5 GB, de 10 a 40 minutos). Después es mucho más rápido. |
 | El render falla por el navegador | Instala Google Chrome y vuelve a escribir `/studio-setup`. |
 | Los subtítulos escriben mal un nombre | Dile a Claude cómo se escribe: lo corrige en todo el video. |
 | "No encuentro tu marca" | Estás en otra carpeta. Abre la carpeta del proyecto o escribe `/brand`. |

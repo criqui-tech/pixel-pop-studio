@@ -38,8 +38,8 @@ Un **marketplace** con tres plugins. Puedes instalar solo los que necesites.
 | Plugin | Versión | Para qué | Comandos |
 |---|---|---|---|
 | `pixel-pop-studio` | 0.2.0 | Estrategia y producción: investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, piezas de imagen (posts, carruseles, banners, flyers, miniaturas, historias), generación con IA y revisión de calidad | 18 |
-| `pixel-pop-video` | 0.3.2 | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | 68 |
-| `pixel-pop-type` | 0.3.2 | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), `.srt` y subtítulos traducidos, con las fuentes de tu marca + 44 fuentes libres | 31 |
+| `pixel-pop-video` | 0.3.3 | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | 68 |
+| `pixel-pop-type` | 0.3.3 | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), `.srt` y subtítulos traducidos, con las fuentes de tu marca + 44 fuentes libres | 31 |
 
 Dónde funciona cada parte:
 
@@ -130,7 +130,7 @@ flowchart LR
 - Un **plan de pago de Claude** (Pro, Max, Team o Enterprise).
 - La **app de Claude para escritorio** (Mac o Windows) usando la pestaña **Code**, o **Claude Code** en la terminal
   (Mac, Linux o Windows con Git Bash).
-- Unos **5 GB libres** en disco y conexión a internet la primera vez (el motor de video descarga ~2 GB de herramientas y
+- Unos **7 GB libres** en disco y conexión a internet la primera vez (el motor de video descarga ~3,5 GB de herramientas y
   modelos).
 - Herramientas del sistema: **Node.js 18+**, **Python 3.10+**, **ffmpeg/ffprobe**. No tienes que instalarlas a mano:
   `/studio-setup` las detecta e instala (puede pedirte la contraseña del computador).
@@ -206,7 +206,7 @@ Abre la carpeta de tu proyecto en Claude y escribe **`/studio-setup`**. Claude l
 | Etapa | Qué hace | Cuánto tarda |
 |---|---|---|
 | 1. Herramientas | Revisa Node.js, Python y ffmpeg; instala lo que falte (`brew` en Mac, `winget` en Windows, `apt` en Linux) y prepara el compositor de imágenes | 1–5 min |
-| 2. Video y subtítulos | Encuentra los plugins instalados y prepara el motor compartido en `~/.pixelpop/engine` | **10–40 min, ~2 GB, solo la primera vez** |
+| 2. Video y subtítulos | Encuentra los plugins instalados y prepara el motor compartido en `~/.pixelpop/engine` | **10–40 min, ~3,5 GB, solo la primera vez** |
 | 3. API key de APIMart | Te pregunta si quieres conectar la IA y guarda la clave solo en tu computador (ver [11](#11-ia-generativa-costos-y-seguridad-de-la-api-key)) | 1 min |
 | 4. Prueba corta | Arma una imagen de prueba, renderiza 2 fotos de control y un borrador de video, y calcula el costo de una generación **sin generar nada** | 1–2 min |
 | 5. Tu proyecto | Revisa si la carpeta ya tiene marca (`.pixelpop/`) | segundos |
@@ -506,8 +506,22 @@ python3 engine/audio/library.py index --bpm
 
 **Solo audio con licencia que permita usarlo:** CC0, CC-BY (Claude escribe el crédito en `credits.md`), música comprada o
 grabada por ti. No sirven licencias NC (no comercial), ND o SA, ni canciones bajadas de YouTube o Spotify. Ver
-[`library/audio/LICENSES.md`](library/audio/LICENSES.md). Si falta un efecto, Claude puede crearlo con *earshot*
-(opcional, se instala aparte).
+[`library/audio/LICENSES.md`](library/audio/LICENSES.md). Si falta un efecto, Claude puede crearlo con *earshot*.
+
+**Oídos (earshot).** Claude no puede oír, así que el motor instala [*earshot*](https://github.com/Leonxlnx/earshot), que
+escucha cada candidato antes de elegirlo: la búsqueda devuelve la lista ordenada por cómo suena cada audio (`"heard"`:
+*strong*, *plausible*, *weak* o *no match*, y a qué se parece), no por el nombre del archivo. Si nada de lo local suena
+bien, busca en Openverse y también lo escucha. Corre en tu equipo, sin GPU; el audio no sale de tu máquina.
+
+```bash
+python3 engine/audio/library.py search sfx "whoosh" --hear "a fast airy whoosh"
+```
+
+```bash
+python3 engine/audio/library.py ears describe mi-sonido.mp3
+```
+El segundo comando describe un audio cualquiera; `ears timeline video.mp4` lista cada sonido de un video ya renderizado y
+si cae sobre el corte. Con `--no-listen` se salta la escucha (más rápido, elige solo por nombre).
 
 **Sin biblioteca propia.** No hace falta tener audio para empezar. Desde la terminal:
 
