@@ -13,7 +13,7 @@ Background music that goes down by itself when there is voice and back up in the
 2. Read `~/.pixelpop/engine/EDITOR.md` and follow its flow: video, moments, plan, control stills, render. Read the brand style from `.pixelpop/design-system.md` in the project (see EDITOR.md "Style").
 
 ## When to use it
-- If they didn't bring a file, search the audio library: `PY ENGINE/audio/library.py search music "<mood words>" --min <video seconds>` (see EDITOR.md "Audio library") and propose 2–3 options. Only licensed music (library, own, purchased); for trending sounds, tell them to add the sound in the app when publishing. Add the license line to `credits.md`.
+- If they didn't bring a file, search the audio library: `PY ENGINE/audio/library.py search music "<mood words>" --min <video seconds>` (see EDITOR.md "Audio library") and propose 2–3 options. With no music in the library the same command lists Openverse candidates (Jamendo, CC0 or CC-BY): show title, creator, license, duration and the `page` link to listen, and download the chosen one with `library.py fetch <id> music --tag <mood>`. Only licensed music (library, own, purchased); for trending sounds, tell them to add the sound in the app when publishing. Add the license line to `credits.md`.
 - It usually covers the whole video. `volume` 0.15 to 0.3 depending on how present they want it.
 
 ## Layer

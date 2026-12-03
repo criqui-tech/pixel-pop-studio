@@ -44,7 +44,7 @@ Never mix more than 2–3 transition families in one video. Cuts on the beat or 
 - Hits sit ~18 dB over the music bed at that moment; UI ticks ~8 dB over.
 - No musical notes (marimba, bells) as SFX. Cut music on bar lines; land the drop on the hero reveal.
 - Master −14 LUFS integrated, true peak ≤ −1 dBTP. Music ducks under voice.
-- Source order: brand/project audio → `library/audio` → synthesized (earshot) → licensed online (CC0/CC-BY only). See `copyright.md`.
+- Source order: brand/project audio → personal library and `library/audio` → real-sfx's CC0 interface pack → Openverse (CC0/CC-BY only, downloaded into the personal library) → synthesized (earshot) → built-in sounds. See `copyright.md`.
 
 ## Critique loop
 Score each control still / draft 1–10 on: hook strength, readability, brand fidelity, rhythm, motion polish, sound sync, safe zones.

@@ -12,6 +12,7 @@
 #   WARN_ASR_UNAVAILABLE        neither Whisper nor Parakeet could be prepared (transcription will retry on first use)
 #   WARN_BROWSER_FALLBACK <p>   Remotion's headless Chrome download failed: using an installed browser at <p>
 #   WARN_NO_BROWSER             no headless browser available: renders will fail until one is installed
+#   WARN_REAL_SFX_UNAVAILABLE   real-sfx (CC0 interface sounds) could not be downloaded: Openverse and the built-in sounds still work
 #
 # Fixes from the reference project's "configuration message" are baked in here and in the engine:
 #   headless Chrome fallback, Whisper→Parakeet v3 fallback, SAM availability warning, and the
@@ -31,6 +32,14 @@ if [ "${1:-}" = "--with-earshot" ]; then
   VP="$DEST/.venv/bin/pip"; [ -x "$VP" ] || VP="$DEST/.venv/Scripts/pip.exe"
   [ -x "$VP" ] || { echo "Run setup.sh first (the engine is not installed yet)."; exit 1; }
   "$VP" install -q "earshot @ git+https://github.com/Leonxlnx/earshot" && echo "EARSHOT_READY" || echo "EARSHOT_FAILED"
+  exit 0
+fi
+# real-sfx (Clipwing, MIT scripts + uisfx CC0 sounds, not vendored): fetched at a pinned commit; its interface-sound pack is
+# the fallback library used when the person has no audio of their own. Installed with the engine; this flag retries it.
+if [ "${1:-}" = "--with-real-sfx" ]; then
+  VPY="$DEST/.venv/bin/python"; [ -x "$VPY" ] || VPY="$DEST/.venv/Scripts/python.exe"
+  [ -x "$VPY" ] && [ -f "$DEST/audio/library.py" ] || { echo "Run setup.sh first (the engine is not installed yet)."; exit 1; }
+  "$VPY" "$DEST/audio/library.py" get-real-sfx --force >/dev/null 2>&1 && echo "REAL_SFX_READY" || echo "REAL_SFX_FAILED"
   exit 0
 fi
 # remember where the royalty-free audio library is (plugin copy, repo checkout or the user's override); re-done every run
@@ -134,6 +143,10 @@ if [ ! -s "$RVM" ] || [ "$(wc -c < "$RVM")" -lt 50000000 ]; then
   curl -fsSL --retry 2 -o "$RVM.tmp" https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_resnet50_fp32.onnx && mv "$RVM.tmp" "$RVM" \
     || { rm -f "$RVM.tmp"; echo "   (precise cutout model unavailable; using the basic cutout)"; }
 fi
+
+# fallback sounds for people without an audio library: real-sfx's CC0 interface pack (a few MB, needs git)
+"$VPY" audio/library.py get-real-sfx >/dev/null 2>&1 \
+  || warn "WARN_REAL_SFX_UNAVAILABLE (interface sounds come from Openverse or the built-in ones; retry: setup.sh --with-real-sfx)"
 
 echo "4/4 Headless browser for rendering..."
 # Default: Remotion's own chrome-headless-shell. If that download is blocked, use an installed browser.

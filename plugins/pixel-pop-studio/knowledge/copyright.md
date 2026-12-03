@@ -18,6 +18,7 @@ rendering. If an item fails, rewrite the prompt and tell the user in one line wh
 
 ## Music and sound effects
 - Allowed: the user's own audio, files in `library/audio` or `.pixelpop/assets` with a recorded license, CC0, CC-BY (credit added to `credits.md`), sounds synthesized locally (earshot), purchased licenses.
+- Online search is Openverse only (`library.py search` / `fetch`): it returns CC0, public-domain and CC-BY audio, records the license, and the credit line of every CC-BY file goes to `credits.md` and to the post description. Prefer CC0.
 - Pixabay Content License audio: fine to use inside videos (credit optional), but the raw files are never committed, uploaded or shared; they stay in the person's own library (`~/.pixelpop/library/audio`).
 - Forbidden: NC (non-commercial), ND (no derivatives), SA (share-alike) for commercial brand content; anything ripped from YouTube/TikTok/Spotify; "trending sounds" downloaded from platforms (tell the user to add the trending sound inside the app when publishing).
 - Every render that uses third-party audio writes/updates `credits.md` in the piece folder.

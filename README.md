@@ -491,6 +491,11 @@ El editor busca audio en este orden:
 3. Tu biblioteca personal, `~/.pixelpop/library/audio/{music,sfx}/` (fuera del repo: aquí va el audio que puedes usar
    pero no redistribuir, como el de Pixabay).
 4. La biblioteca del repo, `library/audio/{music,sfx}/` (vacía al inicio: la llenas tú; se guarda con Git LFS).
+5. El pack de *real-sfx*: 936 sonidos de interfaz (clics, toggles, notificaciones, éxito, error…) en 12 estilos, con licencia
+   CC0. `setup.sh` lo descarga a `~/.pixelpop/real-sfx/`.
+6. **Openverse**, en línea: si nada de lo anterior coincide (o no tienes biblioteca), el editor busca en
+   [Openverse](https://openverse.org) efectos de Freesound y música de Jamendo, solo con licencia CC0, dominio público o
+   CC-BY. Lo que elijas se descarga a tu biblioteca personal con su licencia y crédito, y la próxima vez ya es local.
 
 Los nombres de las carpetas sirven de etiquetas: `music/tranquila/`, `music/energica/`, `sfx/whoosh/`, `sfx/pop/`.
 `/audio-library` la ordena e indexa (duración, volumen, BPM). Desde la terminal:
@@ -503,6 +508,24 @@ python3 engine/audio/library.py index --bpm
 grabada por ti. No sirven licencias NC (no comercial), ND o SA, ni canciones bajadas de YouTube o Spotify. Ver
 [`library/audio/LICENSES.md`](library/audio/LICENSES.md). Si falta un efecto, Claude puede crearlo con *earshot*
 (opcional, se instala aparte).
+
+**Sin biblioteca propia.** No hace falta tener audio para empezar. Desde la terminal:
+
+```bash
+python3 engine/audio/library.py search sfx "whoosh"
+```
+Sin coincidencias locales, la lista trae candidatos de Openverse (título, autor, licencia, duración y enlace para escuchar).
+
+```bash
+python3 engine/audio/library.py fetch <id> sfx --tag whoosh
+```
+Descarga ese candidato a `~/.pixelpop/library/audio/sfx/whoosh/` y anota su licencia. Con `--offline` (o
+`PIXELPOP_OFFLINE=1`) el editor no consulta internet. El audio CC-BY pide dar crédito: Claude lo escribe en `credits.md` y
+debes copiarlo en la descripción de la publicación.
+
+[*real-sfx*](https://github.com/Clipwing/skills/tree/edbefcbc3474869e6cc1e8a7ca583b0efd0dab7e/skills/real-sfx) (Clipwing) no
+viene dentro del repo: se descarga en un commit fijo. Además del pack de sonidos trae su propio flujo de diseño sonoro sobre
+un video terminado, que Claude puede seguir si se lo pides.
 
 **Pack inicial (Pixabay).** [`library/audio/catalog.json`](library/audio/catalog.json) lista 26 audios de Pixabay: 6 pistas
 de café/lofi y 20 efectos (transiciones, glitches, pops, clics). La licencia de Pixabay deja usarlos en videos sin dar

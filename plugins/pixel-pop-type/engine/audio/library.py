@@ -4,8 +4,15 @@
 Usage (run with the engine's python, or any python3 with ffmpeg on PATH):
   library.py where   [--project DIR]                       -> prints the library folders that will be searched
   library.py index   [--project DIR] [--bpm]               -> writes manifest.json in each library (duration, LUFS, tags, bpm)
-  library.py search  music|sfx QUERY [--min S] [--max S] [--bpm N] [--limit N] [--project DIR]
-                                                           -> JSON list of matches, best first
+  library.py search  music|sfx QUERY [--min S] [--max S] [--bpm N] [--limit N] [--project DIR] [--online|--offline]
+                                                           -> JSON list of matches, best first. With no local match it
+                                                              lists Openverse candidates ("online": true; get one with fetch)
+  library.py online  music|sfx QUERY [--min S] [--max S] [--limit N]
+                                                           -> Openverse candidates only (CC0, public domain or CC-BY)
+  library.py fetch   OPENVERSE_ID music|sfx [--tag NAME]   -> downloads that sound into the personal library, records its
+                                                              license and credit, indexes it; prints the entry with "file"
+  library.py get-real-sfx [--force]                        -> downloads Clipwing's real-sfx skill (pinned commit) and indexes
+                                                              its CC0 interface-sound pack (uisfx) as the last-resort library
   library.py make-sfx "DESCRIPTION" OUT.wav                -> synthesizes a SFX with earshot (if installed)
   library.py license PATH                                  -> license line for a file (from LICENSES.md), for credits.md
   library.py import  [DIR] [--to LIB] [--bpm]              -> copies the catalog's files found in DIR (by file name) into the
@@ -19,6 +26,10 @@ Library folders, in priority order (first match wins on ties):
   4. ~/.pixelpop/library/audio                 (the personal library; $PIXELPOP_HOME moves ~/.pixelpop)
   5. the path recorded by setup.sh in <engine>/.library (plugin or repo library/audio)
   6. <engine>/../library/audio                 (repo checkout)
+  7. ~/.pixelpop/real-sfx/library              (uisfx CC0 pack from real-sfx, after get-real-sfx)
+When none of them has a match, `search` asks Openverse (https://api.openverse.org/v1/, sources Freesound and Jamendo) for
+CC0 / public-domain / CC-BY audio; `fetch` saves the chosen one in the personal library so the next search finds it locally.
+PIXELPOP_OFFLINE=1 (or --offline) turns the online step off.
 Layout: music/<tag>/<file>, sfx/<tag>/<file>. Sub-folder names and file names are the tags.
 
 catalog.json (next to LICENSES.md) lists audio that may be used but not redistributed (e.g. Pixabay): the repo ships only
@@ -43,8 +54,25 @@ def arg(flag, default=None):
     return default
 
 
+# real-sfx (Clipwing): a sound-design skill whose only bundled sounds are the uisfx pack (CC0). Not vendored: fetched at
+# this exact commit. Openverse: open-licence audio search; only licences usable in commercial videos are requested.
+REAL_SFX_REPO = "https://github.com/Clipwing/skills.git"
+REAL_SFX_COMMIT = "edbefcbc3474869e6cc1e8a7ca583b0efd0dab7e"
+OPENVERSE = "https://api.openverse.org/v1/audio/"
+OPEN_LICENSES = {"cc0": "CC0", "pdm": "Public Domain Mark", "by": "CC BY"}
+USER_AGENT = "pixel-pop-studio-audio-library"
+
+
+def home():
+    return os.environ.get("PIXELPOP_HOME") or os.path.join(os.path.expanduser("~"), ".pixelpop")
+
+
 def user_library():
-    return os.path.join(os.environ.get("PIXELPOP_HOME") or os.path.join(os.path.expanduser("~"), ".pixelpop"), "library", "audio")
+    return os.path.join(home(), "library", "audio")
+
+
+def real_sfx_dir():
+    return os.path.join(home(), "real-sfx")
 
 
 def libraries(project=None):
@@ -65,6 +93,7 @@ def libraries(project=None):
     if os.path.isfile(rec):
         add(open(rec, encoding="utf8").read().strip())
     add(os.path.join(ENGINE, "..", "library", "audio"))
+    add(os.path.join(real_sfx_dir(), "library"))
     return out
 
 
@@ -107,10 +136,21 @@ def index(lib, with_bpm=False):
             old = {x["path"]: x for x in json.load(open(mf, encoding="utf8"))["files"]}
         except Exception:
             old = {}
-    files = []
+    def analyse(job):
+        kind, base, root, n, full, rel, size = job
+        dur = probe(full)
+        entry = {"path": rel, "kind": kind, "size": size, "duration": round(dur, 2),
+                 "lufs": loudness(full),
+                 "tags": sorted(set(words(os.path.relpath(root, base)) + words(os.path.splitext(n)[0]))),
+                 "bpm": bpm(full, dur) if (with_bpm and kind == "music") else None}
+        print(f"  {rel}  {entry['duration']}s  {entry['lufs']} LUFS  {entry['bpm'] or ''}", file=sys.stderr)
+        return entry
+
+    files, jobs = [], []
     for kind in ("music", "sfx"):
         base = os.path.join(lib, kind)
-        for root, _, names in os.walk(base):
+        for root, dirs, names in os.walk(base):
+            dirs.sort()
             for n in sorted(names):
                 if os.path.splitext(n)[1].lower() not in AUDIO_EXT:
                     continue
@@ -121,13 +161,13 @@ def index(lib, with_bpm=False):
                 if prev and prev.get("size") == st.st_size and (prev.get("bpm") is not None or not with_bpm or kind != "music"):
                     files.append(prev)
                     continue
-                dur = probe(full)
-                entry = {"path": rel, "kind": kind, "size": st.st_size, "duration": round(dur, 2),
-                         "lufs": loudness(full),
-                         "tags": sorted(set(words(os.path.relpath(root, base)) + words(os.path.splitext(n)[0]))),
-                         "bpm": bpm(full, dur) if (with_bpm and kind == "music") else None}
-                files.append(entry)
-                print(f"  {rel}  {entry['duration']}s  {entry['lufs']} LUFS  {entry['bpm'] or ''}", file=sys.stderr)
+                files.append(None)  # keeps the order; filled in below
+                jobs.append((len(files) - 1, (kind, base, root, n, full, rel, st.st_size)))
+    if jobs:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 2)) as pool:
+            for (slot, _), entry in zip(jobs, pool.map(analyse, [j for _, j in jobs])):
+                files[slot] = entry
     json.dump({"version": 1, "files": files}, open(mf, "w", encoding="utf8"), indent=1, ensure_ascii=False)
     return len(files)
 
@@ -217,8 +257,6 @@ def import_catalog(src=None, dest=None, with_bpm=False, project=None):
             for n in names:
                 if os.path.splitext(n)[1].lower() in AUDIO_EXT:
                     found.setdefault(n, os.path.join(root, n))
-    lic = os.path.join(dest, "LICENSES.md")
-    known = open(lic, encoding="utf8").read() if os.path.isfile(lic) else ""
     rows, imported, present, missing = [], [], [], []
     for e in entries:
         target = os.path.join(dest, e["path"])
@@ -231,15 +269,137 @@ def import_catalog(src=None, dest=None, with_bpm=False, project=None):
         else:
             missing.append({"path": e["path"], "source": e.get("source", "")})
             continue
-        if f"`{e['path']}`" not in known:
-            rows.append(f"| `{e['path']}` | {e.get('source', '')} | {e['license']} | {e['credit']} |\n")
-    if rows:
-        os.makedirs(dest, exist_ok=True)
-        with open(lic, "a", encoding="utf8") as fh:
-            fh.write(("" if known else LICENSE_HEAD) + ("" if not known or known.endswith("\n") else "\n") + "".join(rows))
+        rows.append((e["path"], e.get("source", ""), e["license"], e["credit"]))
+    add_license_rows(dest, rows)
     if imported:
         index(dest, with_bpm)
     return {"library": dest, "imported": imported, "already_there": len(present), "missing": missing}
+
+
+def cell(text):
+    return re.sub(r"\s+", " ", str(text or "")).replace("|", "/").strip()
+
+
+def slug(text, limit=48):
+    return re.sub(r"[^a-z0-9]+", "-", str(text or "").lower()).strip("-")[:limit].strip("-")
+
+
+def add_license_rows(lib, rows):
+    """rows: (path, source, license, credit). Appends the ones LICENSES.md does not list yet."""
+    lic = os.path.join(lib, "LICENSES.md")
+    known = open(lic, encoding="utf8").read() if os.path.isfile(lic) else ""
+    new = [f"| `{p}` | {cell(src)} | {cell(li)} | {cell(cr)} |\n" for p, src, li, cr in rows if f"`{p}`" not in known]
+    if new:
+        os.makedirs(lib, exist_ok=True)
+        with open(lic, "a", encoding="utf8") as fh:
+            fh.write(("" if known else LICENSE_HEAD) + ("" if not known or known.endswith("\n") else "\n") + "".join(new))
+
+
+def offline():
+    return "--offline" in sys.argv or os.environ.get("PIXELPOP_OFFLINE", "") not in ("", "0")
+
+
+def curl(url, out=None, timeout=40):
+    """curl instead of urllib: it uses the system certificates, which some Python installs lack."""
+    exe = shutil.which("curl")
+    if not exe:
+        raise RuntimeError("curl not found")
+    cmd = [exe, "-fsSL", "--max-time", str(timeout), "-A", USER_AGENT] + (["-o", out] if out else []) + [url]
+    r = subprocess.run(cmd, capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"curl {r.returncode}: {r.stderr.decode('utf8', 'replace').strip()[:200]}")
+    return r.stdout
+
+
+def license_label(item):
+    name = OPEN_LICENSES.get((item.get("license") or "").lower())
+    return f"{name} {item.get('license_version') or ''}".strip() if name else None
+
+
+def online(kind, query, dmin=None, dmax=None, limit=8):
+    """Openverse candidates. Sound effects come from Freesound, music from Jamendo; other licences are never requested."""
+    from urllib.parse import urlencode
+    params = {"q": query, "license": ",".join(OPEN_LICENSES), "page_size": 20,
+              "source": "jamendo" if kind == "music" else "freesound"}
+    data = json.loads(curl(OPENVERSE + "?" + urlencode(params)).decode("utf8"))
+    out = []
+    for r in data.get("results", []):
+        lic, dur = license_label(r), round((r.get("duration") or 0) / 1000, 2)
+        if not lic or r.get("mature") or not r.get("url"):
+            continue
+        if (dmin is not None and dur < dmin) or (dmax is not None and dur > dmax):
+            continue
+        out.append({"online": True, "id": r["id"], "kind": kind, "title": r.get("title"), "creator": r.get("creator"),
+                    "license": lic, "duration": dur, "source": r.get("source"), "page": r.get("foreign_landing_url"),
+                    "fetch": f"library.py fetch {r['id']} {kind}"})
+    return out[:limit]
+
+
+def fetch(ident, kind, tag=None):
+    """Downloads one Openverse result into the personal library and records where it came from."""
+    if not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", ident or ""):
+        return {"error": "NOT_AN_OPENVERSE_ID"}
+    r = json.loads(curl(OPENVERSE + ident + "/").decode("utf8"))
+    lic = license_label(r)
+    if not lic:
+        return {"error": f"LICENSE_NOT_ALLOWED {r.get('license')}"}
+    if r.get("mature") or not r.get("url"):
+        return {"error": "NOT_AVAILABLE"}
+    ext = "." + re.sub(r"[^a-z0-9]", "", (r.get("filetype") or "mp3").lower())
+    ext = ".mp3" if ext.startswith(".mp3") or ext not in AUDIO_EXT else ext
+    lib = user_library()
+    name = "-".join(x for x in (slug(r.get("title")), slug(r.get("creator"), 24), ident[:8]) if x) + ext
+    rel = os.path.join(kind, slug(tag) or "openverse", name).replace(os.sep, "/")
+    full = os.path.join(lib, rel)
+    if not os.path.isfile(full):
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        curl(r["url"], out=full + ".part", timeout=180)
+        if probe(full + ".part") <= 0:
+            os.remove(full + ".part")
+            return {"error": "DOWNLOAD_NOT_AUDIO", "page": r.get("foreign_landing_url")}
+        os.replace(full + ".part", full)
+    credit = r.get("attribution") if (r.get("license") or "").lower() == "by" else ""
+    add_license_rows(lib, [(rel, r.get("foreign_landing_url") or r.get("url"), f"{lic} ({r.get('license_url')})", credit)])
+    index(lib, kind == "music")
+    entry = next((f for f in load(lib) if f["path"] == rel), {"path": rel})
+    return {**entry, "file": full, "license": lic, "credit": credit}
+
+
+def get_real_sfx(force=False):
+    """Downloads real-sfx at the pinned commit and turns its uisfx sounds (CC0) into a library the search can read."""
+    git = shutil.which("git")
+    if not git:
+        return {"error": "GIT_MISSING"}
+    base = real_sfx_dir()
+    repo, lib, pin = os.path.join(base, "skills"), os.path.join(base, "library"), os.path.join(base, "COMMIT")
+    skill = os.path.join(repo, "skills", "real-sfx")
+    sounds = os.path.join(skill, "vendor", "node_modules", "uisfx", "sounds")
+    done = os.path.isfile(pin) and open(pin, encoding="utf8").read().strip() == REAL_SFX_COMMIT and os.path.isdir(sounds)
+    if force or not done:
+        shutil.rmtree(repo, ignore_errors=True)
+        os.makedirs(base, exist_ok=True)
+        run = lambda *a: subprocess.run([git, *a], capture_output=True, text=True)
+        r = run("clone", "-q", "--filter=blob:none", "--no-checkout", REAL_SFX_REPO, repo)
+        if r.returncode != 0:  # old git or a host without partial clone
+            shutil.rmtree(repo, ignore_errors=True)
+            r = run("clone", "-q", "--no-checkout", REAL_SFX_REPO, repo)
+        if r.returncode == 0:
+            run("-C", repo, "sparse-checkout", "set", "skills/real-sfx")
+            r = run("-C", repo, "checkout", "-q", REAL_SFX_COMMIT)
+        if r.returncode != 0 or not os.path.isdir(sounds):
+            return {"error": "REAL_SFX_DOWNLOAD_FAILED", "detail": (r.stderr or "").strip()[:200]}
+        shutil.rmtree(lib, ignore_errors=True)
+        for pack in sorted(os.listdir(sounds)):
+            if os.path.isdir(os.path.join(sounds, pack)):
+                shutil.copytree(os.path.join(sounds, pack), os.path.join(lib, "sfx", "ui-" + slug(pack)))
+        os.makedirs(os.path.join(lib, "music"), exist_ok=True)
+        add_license_rows(lib, [("sfx", "https://github.com/romainsimon/uisfx (bundled with Clipwing real-sfx)",
+                                "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)", "")])
+        n = index(lib)
+        open(pin, "w", encoding="utf8").write(REAL_SFX_COMMIT + "\n")
+    else:
+        n = len(load(lib))
+    return {"real_sfx": skill, "library": lib, "files": n, "commit": REAL_SFX_COMMIT}
 
 
 def make_sfx(desc, out):
@@ -275,8 +435,38 @@ def main():
             print("usage: library.py search music|sfx QUERY")
             return 1
         f = lambda k: float(arg(k)) if arg(k) else None
-        print(json.dumps(search(sys.argv[2], sys.argv[3], project, f("--min"), f("--max"), f("--bpm"), int(arg("--limit", 8))),
-                         indent=1, ensure_ascii=False))
+        limit = int(arg("--limit", 8))
+        hits = search(sys.argv[2], sys.argv[3], project, f("--min"), f("--max"), f("--bpm"), limit)
+        if ("--online" in sys.argv or not hits) and not offline():
+            try:
+                hits += online(sys.argv[2], sys.argv[3], f("--min"), f("--max"), limit)
+            except Exception as e:  # no network: the local answer still stands
+                print(f"ONLINE_UNAVAILABLE {e}", file=sys.stderr)
+        print(json.dumps(hits, indent=1, ensure_ascii=False))
+    elif cmd == "online":
+        if len(sys.argv) < 4 or sys.argv[2] not in ("music", "sfx"):
+            print("usage: library.py online music|sfx QUERY")
+            return 1
+        f = lambda k: float(arg(k)) if arg(k) else None
+        try:
+            print(json.dumps(online(sys.argv[2], sys.argv[3], f("--min"), f("--max"), int(arg("--limit", 8))), indent=1, ensure_ascii=False))
+        except Exception as e:
+            print(f"ONLINE_UNAVAILABLE {e}")
+            return 1
+    elif cmd == "fetch":
+        if len(sys.argv) < 4 or sys.argv[3] not in ("music", "sfx"):
+            print("usage: library.py fetch OPENVERSE_ID music|sfx [--tag NAME]")
+            return 1
+        try:
+            res = fetch(sys.argv[2], sys.argv[3], arg("--tag"))
+        except Exception as e:
+            res = {"error": f"ONLINE_UNAVAILABLE {e}"}
+        print(json.dumps(res, indent=1, ensure_ascii=False))
+        return 1 if "error" in res else 0
+    elif cmd == "get-real-sfx":
+        res = get_real_sfx("--force" in sys.argv)
+        print(json.dumps(res, indent=1, ensure_ascii=False))
+        return 1 if "error" in res else 0
     elif cmd == "make-sfx":
         return make_sfx(sys.argv[2], sys.argv[3])
     elif cmd == "license":

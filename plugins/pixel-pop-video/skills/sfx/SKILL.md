@@ -21,7 +21,7 @@ Synced sounds: they go at the exact moments you choose (a sale, a click, a hit) 
 ```json
 {"effect": "sfx", "from": 0, "to": 45.2, "level": "medium", "sounds": [{"type": "cash_register", "at": 15.6}, {"type": "notification", "at": 12.0}]}
 ```
-Sounds from the audio library: `{"file": "<path from library.py search sfx>", "at": 3.2}` (see EDITOR.md "Audio library"; earshot can synthesize missing ones).
+Sounds from the audio library: `{"file": "<path from library.py search sfx>", "at": 3.2}` (see EDITOR.md "Audio library"). Without a library of their own, `search` still answers: interface sounds from real-sfx's CC0 pack and, when nothing matches, Openverse candidates to download with `library.py fetch <id> sfx --tag <word>` (CC0 preferred); earshot can synthesize what is still missing.
 Options: `sounds` (`type` or `file` + `at`, and optional `vol` from 0 to 1), `level` (`subtle`, `medium`, `strong`: volume of all sounds), `on_cuts` (true). Types: `whoosh`, `swoosh_up`, `swoosh_down`, `pop`, `bubble`, `click`, `tick`, `key`, `ding`, `notification`, `cash_register`, `shutter`, `impact`, `boom`, `stamp`, `riser`, `glitch`, `rewind`, `flash`, `freeze`.
 
 Can be combined with any other effect in the pack in the same plan (see EDITOR.md).

@@ -67,7 +67,13 @@ Sound effects in `engine/public/sfx/` and textures in `engine/public/textures/` 
 - **earshot** — Copyright (c) Leonxlnx, MIT License. https://github.com/Leonxlnx/earshot
   Optional runtime dependency (installed with pip), not vendored. Sound timing and level rules in
   `plugins/pixel-pop-studio/knowledge/motion-graphics.md` are adapted from its documentation.
-- **uisfx** sounds (if included) — CC0. https://github.com/romainsimon/uisfx
+- **uisfx** sounds (Yuki Capital) — CC0 1.0, code MIT. https://github.com/romainsimon/uisfx Not vendored: they arrive inside
+  real-sfx (see below).
 - **Pixabay** music and sound effects — not vendored. `library/audio/catalog.json` only lists files and their source pages;
   the Pixabay Content License (https://pixabay.com/service/license-summary/) does not allow redistributing the files.
-- **real-sfx** (Clipwing) — not vendored (the repository has no license file); referenced as a method only.
+- **real-sfx** (Clipwing, by Alexander Korbanov) — not vendored. `engine/audio/library.py get-real-sfx` (run by `setup.sh`)
+  downloads https://github.com/Clipwing/skills at commit `edbefcbc3474869e6cc1e8a7ca583b0efd0dab7e` to the user's machine. Its
+  README states "Scripts: MIT" (the repository has no license file). Only its bundled uisfx sounds are indexed as a library.
+- **Openverse** (https://openverse.org, WordPress) — its public API is queried for CC0, Public Domain Mark and CC-BY audio
+  (sources: Freesound, Jamendo). Files are downloaded to the user's machine on request, never stored in this repository;
+  each keeps its own license, recorded in the user's `LICENSES.md`.

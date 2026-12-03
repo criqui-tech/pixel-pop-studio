@@ -18,6 +18,11 @@ with duration, loudness, BPM and tags.
 
 Audio files are stored with Git LFS (see `.gitattributes`).
 
+## No audio of your own yet
+The search still answers: after the libraries it looks in real-sfx's CC0 interface pack (`~/.pixelpop/real-sfx/library`,
+downloaded by `setup.sh` or `library.py get-real-sfx`) and then asks Openverse for CC0 / CC-BY sounds and music.
+`library.py fetch <id> sfx|music --tag <word>` saves the chosen one in the personal library with its license line.
+
 ## Audio you may use but not redistribute (Pixabay and similar)
 The Pixabay Content License lets you use its music and sound effects in videos (no credit needed) but **not** hand out the
 raw files, so they must never be committed here. They live in your **personal library**, `~/.pixelpop/library/audio`

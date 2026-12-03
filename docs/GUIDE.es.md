@@ -187,7 +187,13 @@ El editor busca música y efectos en este orden:
 1. `.pixelpop/assets/audio/` de tu proyecto (tu música, tu jingle),
 2. la carpeta que pongas en `config.json` → `audioLibraryDir`,
 3. tu biblioteca personal, `~/.pixelpop/library/audio/`,
-4. la biblioteca que viene con el plugin.
+4. la biblioteca que viene con el plugin,
+5. un pack de 936 sonidos de interfaz libres (clics, notificaciones, éxito, error…) que se instala solo,
+6. internet: si no tienes nada que sirva, Claude busca en Openverse música y efectos con licencia libre (CC0 o CC-BY), te
+   muestra 2 o 3 opciones con su enlace para escucharlas y descarga la que elijas a tu biblioteca personal.
+
+O sea: **no necesitas tener audio propio para empezar.** Si una pista pide crédito (CC-BY), Claude lo anota en `credits.md`
+y te recuerda copiarlo en la descripción de tu publicación.
 
 El plugin trae una lista de 26 audios gratuitos de Pixabay (música de café y efectos como transiciones, pops y clics). Por
 su licencia no vienen incluidos: pídele a Claude "muéstrame los audios del pack que me faltan", descárgalos de los enlaces
