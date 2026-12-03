@@ -1,2 +1,703 @@
-# pixel-pop-studio
-AI content manager
+# Pixel Pop Studio
+
+Skills para que Claude (app de escritorio y Claude Code) haga **todo el proceso de creación de contenido** para redes:
+investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, piezas de imagen, edición profesional de video
+y subtítulos.
+
+Es **agnóstico a la marca**: este repo trae las reglas, los flujos y los motores. El sistema de diseño y el tono y voz los
+pone cada proyecto en su carpeta `.pixelpop/` (el comando `/brand` la crea por ti). Los comandos están en inglés y el
+contenido sale en **español** por defecto (cada marca puede elegir otro idioma).
+
+> **¿No eres técnico?** Lee la [guía paso a paso en español](docs/GUIDE.es.md): está escrita sin jerga, con recetas para
+> cada tipo de pieza.
+
+## Índice
+
+1. [Qué incluye](#1-qué-incluye)
+2. [Cómo funciona](#2-cómo-funciona)
+3. [Requisitos](#3-requisitos)
+4. [Instalación paso a paso](#4-instalación-paso-a-paso)
+5. [Primer uso paso a paso](#5-primer-uso-paso-a-paso)
+6. [Cómo se trabaja día a día](#6-cómo-se-trabaja-día-a-día)
+7. [Todos los comandos](#7-todos-los-comandos)
+8. [Tu marca: la carpeta `.pixelpop/`](#8-tu-marca-la-carpeta-pixelpop)
+9. [Dónde quedan los archivos](#9-dónde-quedan-los-archivos)
+10. [Música y efectos de sonido](#10-música-y-efectos-de-sonido)
+11. [IA generativa, costos y seguridad de la API key](#11-ia-generativa-costos-y-seguridad-de-la-api-key)
+12. [Reglas que Pixel Pop siempre respeta](#12-reglas-que-pixel-pop-siempre-respeta)
+13. [Si algo falla](#13-si-algo-falla)
+14. [Para desarrolladores](#14-para-desarrolladores)
+15. [Licencia y créditos](#15-licencia-y-créditos)
+
+---
+
+## 1. Qué incluye
+
+Un **marketplace** con tres plugins. Puedes instalar solo los que necesites.
+
+| Plugin | Versión | Para qué | Comandos |
+|---|---|---|---|
+| `pixel-pop-studio` | 0.2.0 | Estrategia y producción: investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, piezas de imagen (posts, carruseles, banners, flyers, miniaturas, historias), generación con IA y revisión de calidad | 18 |
+| `pixel-pop-video` | 0.3.1 | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | 68 |
+| `pixel-pop-type` | 0.3.1 | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), `.srt` y subtítulos traducidos, con las fuentes de tu marca + 44 fuentes libres | 31 |
+
+Dónde funciona cada parte:
+
+| | App de Claude (pestaña Code) | Claude Code (terminal) | claude.ai (navegador) |
+|---|---|---|---|
+| Estrategia, copy, guiones, prompts | ✅ | ✅ | ✅ (con los `.zip`, ver [4.3](#43-claudeai-navegador-solo-estrategia-y-copy)) |
+| Piezas de imagen (PNG) | ✅ | ✅ | ❌ |
+| Edición de video y subtítulos | ✅ | ✅ | ❌ |
+| Generación con IA (APIMart) | ✅ | ✅ | ❌ |
+
+---
+
+## 2. Cómo funciona
+
+### 2.1 Las piezas del sistema
+
+```mermaid
+flowchart LR
+  subgraph Repo["Este repo (marketplace)"]
+    S["pixel-pop-studio<br/>estrategia · copy · imágenes"]
+    V["pixel-pop-video<br/>editor de video"]
+    T["pixel-pop-type<br/>subtítulos y textos"]
+  end
+  subgraph PC["Tu computador"]
+    E["~/.pixelpop/engine<br/>motor compartido<br/>(Remotion + ffmpeg + modelos)"]
+    K["~/.pixelpop/credentials.env<br/>API key de APIMart"]
+  end
+  subgraph P["Carpeta de tu proyecto"]
+    B[".pixelpop/<br/>marca · voz · diseño"]
+    C["content/<br/>investigación · planes · piezas"]
+  end
+  V -- "setup.sh instala una vez" --> E
+  T -- "usa el mismo motor" --> E
+  S -- "compose/ (HTML → PNG)" --> C
+  S -. "generación IA" .-> K
+  E -- "renders" --> C
+  B -- "colores, fuentes, voz" --> S & V & T
+```
+
+- **Los plugins son instrucciones + herramientas.** Cada comando es una *skill* (`skills/<comando>/SKILL.md`) que le dice a
+  Claude qué hacer, en qué orden y con qué reglas. Las reglas de oficio (hooks, storytelling, CTAs, copy, motion graphics,
+  medidas por plataforma, copyright) viven en `plugins/pixel-pop-studio/knowledge/` y Claude las carga cuando las necesita.
+- **Un solo motor de video compartido.** `pixel-pop-video` y `pixel-pop-type` traen una copia del motor y la instalan **una
+  sola vez** en `~/.pixelpop/engine` (controlada por versión). Ahí quedan Remotion 4 + React, ffmpeg, la transcripción
+  (faster-whisper, con Parakeet como respaldo), la detección de caras (MediaPipe/YuNet), el recorte de personas y objetos
+  (SAM 2.1 y RVM), 44 fuentes y los emojis. Por eso un video puede llevar efectos y subtítulos **en el mismo render**.
+- **El compositor de imágenes** (`plugins/pixel-pop-studio/compose/`) arma cada pieza en HTML/CSS con los colores, fuentes
+  y logo de tu marca y la convierte en PNG con un navegador sin ventana. Así los textos quedan exactos (los modelos de IA
+  fallan con letras y fuentes); la IA, si la usas, solo genera el fondo o la foto.
+- **La marca vive en tu proyecto**, no en el repo. Todos los comandos leen `.pixelpop/` antes de producir algo.
+- **La IA generativa es opcional** y pasa por un proveedor intercambiable (`engine/providers/`, hoy APIMart).
+
+### 2.2 El flujo de una pieza
+
+Todas las piezas siguen el mismo camino, con tu aprobación entre fases:
+
+```mermaid
+flowchart LR
+  A["Idea"] --> R["/research<br/>(opcional)"] --> PL["/content-plan<br/>brief"]
+  PL --> H["/hook · /story<br/>/cta · /copy"]
+  H --> SC["/script<br/>(videos)"]
+  H --> IMG["/post · /carousel<br/>/banner …"]
+  SC --> VID["/video-edit<br/>/video-generate<br/>/video-assemble"]
+  IMG --> REV["/review"]
+  VID --> REV
+  REV --> OK["Pieza lista<br/>en renders/"]
+```
+
+`/studio` hace todo este recorrido por ti: te pregunta lo justo, te muestra cada fase y espera tu "sí" antes de seguir.
+
+### 2.3 Cómo se edita un video por dentro
+
+1. **Transcripción** palabra por palabra (con tiempos), para saber dónde cae cada efecto o texto.
+2. **Plan** (`plan.json`): una lista de capas `{effect, from, to, …}` más el estilo de la marca (colores y fuentes). Para
+   videos de varios clips se usa una **línea de tiempo** (`timeline.json`) con clips grabados, clips de IA, imágenes, B-roll,
+   voz en off, transiciones, música y SFX.
+3. **Tabla del plan**: Claude te muestra qué pasa en cada segundo y espera tu aprobación.
+4. **Fotos de control**: Claude renderiza 2–3 cuadros fijos y los revisa él mismo (que no tape la cara, que se lea todo, que
+   nada se salga, que respete la marca). Corrige y repite si hace falta.
+5. **Borrador opcional** en 720p (rápido) y **render final**: audio normalizado a −14 LUFS, archivo nuevo (tu original nunca
+   se toca).
+6. **Cambios**: Claude edita el plan y vuelve a renderizar; la transcripción, las caras y los recortes quedan en caché.
+
+---
+
+## 3. Requisitos
+
+- Un **plan de pago de Claude** (Pro, Max, Team o Enterprise).
+- La **app de Claude para escritorio** (Mac o Windows) usando la pestaña **Code**, o **Claude Code** en la terminal
+  (Mac, Linux o Windows con Git Bash).
+- Unos **5 GB libres** en disco y conexión a internet la primera vez (el motor de video descarga ~2 GB de herramientas y
+  modelos).
+- Herramientas del sistema: **Node.js 18+**, **Python 3.10+**, **ffmpeg/ffprobe**. No tienes que instalarlas a mano:
+  `/studio-setup` las detecta e instala (puede pedirte la contraseña del computador).
+- Opcional: una cuenta de **[APIMart](https://apimart.ai)** para generar imágenes y clips con IA.
+
+---
+
+## 4. Instalación paso a paso
+
+### 4.1 App de Claude (Mac o Windows)
+
+1. Abre la app de Claude y entra en **Personalizar → Plugins**.
+2. Toca **Agregar → Agregar marketplace**.
+3. Escribe `criqui-tech/pixel-pop-studio` y toca **Sincronizar**.
+4. Busca **pixel-pop-studio** y toca **Agregar**.
+5. Repite con **pixel-pop-video** (si vas a editar video) y **pixel-pop-type** (si quieres subtítulos y textos).
+6. Abre la pestaña **Code**, elige la carpeta de tu proyecto y sigue con el [primer uso](#5-primer-uso-paso-a-paso).
+
+### 4.2 Claude Code (terminal)
+
+1. Abre Claude Code en la carpeta de tu proyecto:
+   ```bash
+   cd "ruta/a/mi-proyecto" && claude
+   ```
+2. Agrega el marketplace (escribe esto dentro de Claude Code):
+   ```
+   /plugin marketplace add criqui-tech/pixel-pop-studio
+   ```
+3. Instala los plugins que quieras:
+   ```
+   /plugin install pixel-pop-studio@pixel-pop-studio
+   /plugin install pixel-pop-video@pixel-pop-studio
+   /plugin install pixel-pop-type@pixel-pop-studio
+   ```
+4. Reinicia Claude Code si te lo pide y sigue con el [primer uso](#5-primer-uso-paso-a-paso).
+
+**Desde una copia local del repo** (para probar cambios): `/plugin marketplace add /ruta/a/pixel-pop-studio`.
+
+### 4.3 claude.ai (navegador): solo estrategia y copy
+
+En el navegador no se pueden instalar herramientas, así que solo funcionan las skills de estrategia y textos (research,
+content-plan, hook, story, cta, copy, script, review).
+
+1. Genera los `.zip` en un computador con el repo:
+   ```bash
+   bash scripts/build-web-zips.sh
+   ```
+   Quedan en `dist/web/`.
+2. En claude.ai: **Configuración → Capacidades → Skills → Subir skill**, un `.zip` a la vez.
+3. Pega tu `brand.md` y `voice.md` en la conversación (o en un Proyecto de Claude) para que respete tu marca.
+
+### 4.4 Actualizar
+
+- **App:** Personalizar → Plugins → Pixel Pop Studio → **Sincronizar**.
+- **Claude Code:** `/plugin marketplace update pixel-pop-studio`.
+
+Al usar un comando después de actualizar, el `setup.sh` del plugin ve la versión nueva del motor y lo actualiza solo
+(conserva modelos y caché). Tus marcas y tus contenidos no se tocan.
+
+### 4.5 Desinstalar
+
+- Quita los plugins desde Personalizar → Plugins (app) o con `/plugin uninstall <plugin>@pixel-pop-studio` (Claude Code).
+- Para liberar el espacio del motor y borrar la API key, elimina la carpeta `~/.pixelpop/`.
+
+---
+
+## 5. Primer uso paso a paso
+
+### Paso 1 · `/studio-setup` (una sola vez por computador)
+
+Abre la carpeta de tu proyecto en Claude y escribe **`/studio-setup`**. Claude lo hace todo solo:
+
+| Etapa | Qué hace | Cuánto tarda |
+|---|---|---|
+| 1. Herramientas | Revisa Node.js, Python y ffmpeg; instala lo que falte (`brew` en Mac, `winget` en Windows, `apt` en Linux) y prepara el compositor de imágenes | 1–5 min |
+| 2. Video y subtítulos | Encuentra los plugins instalados y prepara el motor compartido en `~/.pixelpop/engine` | **10–40 min, ~2 GB, solo la primera vez** |
+| 3. API key de APIMart | Te pregunta si quieres conectar la IA y guarda la clave solo en tu computador (ver [11](#11-ia-generativa-costos-y-seguridad-de-la-api-key)) | 1 min |
+| 4. Prueba corta | Arma una imagen de prueba, renderiza 2 fotos de control y un borrador de video, y calcula el costo de una generación **sin generar nada** | 1–2 min |
+| 5. Tu proyecto | Revisa si la carpeta ya tiene marca (`.pixelpop/`) | segundos |
+| 6. Informe | Tabla **Parte · Estado · Qué hacer** y el siguiente paso | — |
+
+Si te saltas este paso no pasa nada: cada comando prepara lo que necesita la primera vez que lo usas.
+
+### Paso 2 · `/brand` (una vez por proyecto o marca)
+
+Escribe **`/brand`**. Claude:
+
+1. Busca tu sistema de diseño en la carpeta: configuración de Tailwind, variables CSS, `tokens.json`, brand book en PDF,
+   exportaciones de Figma, logos y fuentes.
+2. Te hace pocas preguntas: a qué te dedicas, a quién le hablas, cómo hablas (tú o usted, emojis, palabras que sí y que no),
+   qué dolores tiene tu audiencia, en qué redes publicas.
+3. Escribe `.pixelpop/` (ver [8](#8-tu-marca-la-carpeta-pixelpop)) y te muestra un resumen para que lo corrijas.
+
+Si trabajas con varias marcas, usa **una carpeta por marca** y haz `/brand` en cada una.
+
+### Paso 3 · Pide tu primera pieza
+
+```
+/studio un carrusel sobre los 3 errores al comprar tu primer carro
+```
+
+o cualquier comando suelto: `/hook`, `/post`, `/video-edit`, `/captions-pop`… Puedes escribir en lenguaje normal; Claude
+elige el comando.
+
+---
+
+## 6. Cómo se trabaja día a día
+
+| Quiero… | Escribe | Qué pasa |
+|---|---|---|
+| Ideas para el mes | `/content-plan` "4 semanas, Instagram y TikTok" | Calendario por pilares con brief, hook, CTA, formato y prompts de imagen por pieza → `content/plans/` |
+| Un post o carrusel | `/carousel` "5 láminas sobre …" | Te pregunta el tamaño, escribe el copy con tu voz, arma las láminas con tu diseño y te las muestra en PNG |
+| Un banner de perfil | `/banner` "LinkedIn personal" | Usa las medidas exactas y la zona segura (la foto de perfil tapa una esquina) |
+| Editar un video grabado | `/video-edit` + tu video | Limpia la voz, corta silencios, propone efectos, subtítulos, música y SFX; tabla del plan → fotos de control → render |
+| Un video con IA | `/script` y luego `/video-generate` | Guion con columna grabado / IA / motion graphic; te muestra el costo de cada clip antes de generarlo |
+| Mezclar clips grabados e IA | `/video-assemble` | Arma una línea de tiempo con transiciones, B-roll, voz en off, música y gráficos |
+| Subtítulos | `/captions-karaoke` + tu video | Transcribe, te pide confirmar nombres propios, renderiza con tus fuentes |
+| Revisar antes de publicar | `/review` | Puntaje y correcciones: hook en 3 s, una sola CTA, marca, zonas seguras, ortografía, copyright |
+
+Consejos:
+
+- Adjunta o nombra el archivo ("el video `entrevista.mp4` de la carpeta Material crudo").
+- Para cambiar algo, dilo normal: "más grande", "otro color", "quita el zoom del segundo 12". Claude edita el plan y vuelve a
+  renderizar.
+- Pide "un borrador rápido" para ver el video en 720p antes del render final.
+
+---
+
+## 7. Todos los comandos
+
+### 7.1 `pixel-pop-studio` (estrategia, copy e imágenes)
+
+| Comando | Qué hace |
+|---|---|
+| `/studio` | De la idea a la pieza lista, fase por fase, con aprobación entre fases |
+| `/studio-setup` | Instalación, API key, prueba corta y diagnóstico |
+| `/brand` | Crea o actualiza el perfil de marca, la voz y el sistema de diseño del proyecto |
+| `/research` | Tendencias, competidores, preguntas de la audiencia y ángulos (búsqueda web) |
+| `/content-plan` | Calendario con brief, hook, CTA, formato y prompts de imagen por pieza |
+| `/hook` | 5 hooks (verbal, texto, visual, audio) + zona de enganche, conectados a los dolores de tu audiencia |
+| `/story` | Estructura narrativa con "pero / por lo tanto" |
+| `/cta` | La CTA correcta según el objetivo y dónde ponerla |
+| `/copy` | Copies para imagen y video, caption y hashtags |
+| `/script` | Guion + lista de tomas (grabado / IA / motion graphic), SFX y música |
+| `/post` | Post de feed (cuadrado, vertical 4:5, horizontal, LinkedIn, X, Pinterest) |
+| `/carousel` | Carrusel de varias láminas con continuidad visual |
+| `/banner` | Portadas de YouTube, LinkedIn, X, Facebook, hero web y anuncios display |
+| `/flyer` | Flyer impreso (A4, carta a 300 dpi) o digital |
+| `/thumbnail` | Miniatura de YouTube 1280×720 |
+| `/story-frame` | Historia de Instagram/Facebook o portada de Reel 1080×1920 |
+| `/generate` | Generar una imagen o un clip con IA directamente (con estimación de costo) |
+| `/review` | Revisión de calidad con puntaje y correcciones |
+
+Tamaños disponibles (`node plugins/pixel-pop-studio/compose/render.mjs --presets`):
+
+| Preset | Tamaño | Uso |
+|---|---|---|
+| `ig-portrait` | 1080×1350 | Feed IG/FB 4:5 (recomendado) |
+| `ig-square` | 1080×1080 | Feed IG/FB/LinkedIn 1:1 |
+| `ig-landscape` | 1080×566 | Feed IG 1.91:1 |
+| `story` | 1080×1920 | Stories, portada de Reels, TikTok, Shorts |
+| `linkedin-post` · `linkedin-portrait` | 1200×1200 · 1080×1350 | LinkedIn feed y carrusel documento |
+| `x-post` | 1600×900 | X (Twitter) |
+| `pinterest` | 1000×1500 | Pin 2:3 |
+| `yt-thumbnail` | 1280×720 | Miniatura YouTube |
+| `yt-banner` | 2560×1440 | Portada YouTube (texto dentro de 1546×423) |
+| `linkedin-banner` · `linkedin-company` | 1584×396 · 1128×191 | Portada LinkedIn personal y de empresa |
+| `x-header` · `fb-cover` | 1500×500 · 1640×624 | Portada X y Facebook |
+| `web-hero` | 1920×1080 | Hero web o anuncio 16:9 |
+| `display-leaderboard` · `display-rectangle` | 728×90 · 300×250 | Anuncios display |
+| `flyer-a4` · `flyer-letter` · `flyer-digital` | 2480×3508 · 2550×3300 · 1080×1350 | Flyer impreso y digital |
+
+### 7.2 `pixel-pop-video` (editor de video)
+
+**Flujos completos**
+
+| Comando | Qué hace |
+|---|---|
+| `/video` | Comando general: aplica uno o varios efectos en un solo render |
+| `/video-edit` | Edita material grabado hasta un video terminado (voz, silencios, efectos, subtítulos, B-roll, música, SFX) |
+| `/video-generate` | Crea un video con clips de IA (texto→video o imagen→video) + gráficos, música y voz |
+| `/video-assemble` | Une clips grabados, clips de IA, imágenes, B-roll y voz en off en una línea de tiempo |
+| `/video-carousel` | Convierte las láminas de un carrusel en video con deslizamiento y puntos de página |
+
+**Audio**
+
+| Comando | Qué hace |
+|---|---|
+| `/clean-voice` | Reduce ruido, quita retumbe y eses duras, da presencia a la voz |
+| `/cut-silences` | Corta silencios y pausas largas, con zoom alterno para disimular el salto |
+| `/music` | Música de fondo que baja sola cuando hablas (ducking) |
+| `/sfx` | Efectos de sonido sincronizados (whoosh, pop, click, impacto, caja registradora…) |
+| `/audio-library` | Busca, ordena e indexa música y SFX de tu biblioteca |
+
+**Cámara y movimiento**
+
+| Comando | Qué hace |
+|---|---|
+| `/zoom-in` · `/zoom-out` · `/zoom-soft` | Zoom marcado a la cara, apertura que revela, acercamiento lento y cinematográfico |
+| `/beat-zoom` | Golpes de zoom al ritmo de la música |
+| `/dolly-zoom` | Efecto vértigo: la persona igual, el fondo se estira |
+| `/shake` | Sacudida de cámara en un golpe |
+| `/reframe` · `/reframe-object` | Horizontal → vertical 9:16 siguiendo la cara, o un objeto |
+| `/stabilize` | Estabiliza un video grabado a mano |
+| `/parallax-3d` | Convierte un momento o una foto en escena 3D con profundidad |
+
+**Velocidad y tiempo**
+
+| Comando | Qué hace |
+|---|---|
+| `/slow-mo` · `/speed-up` · `/speed-ramp` | Cámara lenta, cámara rápida, rampa de velocidad |
+| `/freeze` | Congela la imagen con un texto y una flecha dibujada |
+| `/rewind` | Rebobinado estilo VHS que repite una parte |
+| `/echo` | Estela de copias que se desvanecen detrás de la persona |
+
+**Color y look**
+
+| Comando | Qué hace |
+|---|---|
+| `/color-auto` | Corrige exposición y balance de blancos |
+| `/color-match` | Copia el color de una imagen de referencia |
+| `/look` | Looks: cálido, frío, cine, blanco y negro, vintage, vívido |
+| `/film-look` · `/grain` | Look de película completo, o solo grano |
+| `/color-pop` | Persona a color y fondo en blanco y negro |
+
+**Transiciones**
+
+| Comando | Qué hace |
+|---|---|
+| `/transition` | Transiciones entre clips: crossfade, dissolve, dip, slide, push, wipe, círculo, zoom, pixelado, light leak, film burn… |
+| `/whip-pan` · `/zoom-transition` | Barrido con desenfoque, o "atravesar" la imagen con zoom |
+| `/flash` · `/glitch` | Destello en un corte, o falla digital |
+
+**Persona y fondo** (sin pantalla verde)
+
+| Comando | Qué hace |
+|---|---|
+| `/remove-bg` | Quita el fondo y entrega con transparencia (.mov ProRes 4444 o .webm) |
+| `/replace-bg` · `/green-screen` | Cambia el fondo sin o con pantalla verde |
+| `/blur-bg` | Desenfoca el fondo (modo retrato) |
+| `/sticker` · `/neon-outline` · `/collage-halftone` | Persona como sticker, contorno de neón, o recorte de papel impreso |
+
+**Atención y seguimiento de objetos**
+
+| Comando | Qué hace |
+|---|---|
+| `/spotlight` | Oscurece todo menos lo importante, siguiéndolo |
+| `/magnify` | Lupa que agranda un detalle y lo sigue |
+| `/pixelate` | Pixela o desenfoca algo que no debe verse (placa, documento, pantalla) |
+| `/track-label` | Etiqueta pegada a un objeto con una línea, que lo sigue |
+| `/callouts` | Etiquetas con punto y línea que señalan partes de un producto o plato |
+
+**Gráficos de información y venta**
+
+| Comando | Qué hace |
+|---|---|
+| `/price-pop` | Etiqueta de precio con descuento animada |
+| `/product-card` · `/sizes-colors` | Ficha de producto, tallas y colores (marca los agotados) |
+| `/steps` · `/compare` · `/tier-list` | Pasos que se marcan al decirlos, comparación A vs B, tier list |
+| `/data-chart` | Gráfico animado con datos reales (barras, línea, dona) |
+| `/glass-widgets` | Tarjetas de vidrio esmerilado con datos alrededor de la persona |
+| `/ui-mockup` | Interfaz genérica animada: chat, notificaciones, prompt de IA |
+| `/before-after` | Antes y después con barra deslizante |
+| `/location` | Mini mapa con ruta, pin, dirección y horario |
+| `/cta-button` | Botón de llamado a la acción que aparece, late y se toca |
+
+**Gráficos de producción (videos largos)**
+
+| Comando | Qué hace |
+|---|---|
+| `/lower-third` | Nombre y cargo (o tema) que entra de lado |
+| `/chapter-card` | Tarjeta de capítulo a pantalla completa o como banda |
+| `/progress-bar` | Barra de progreso con marcas de pasos |
+| `/social-banner` | Tus redes con una invitación a seguir (nunca "sígueme para más") |
+| `/logo-sting` | Entrada animada del logo |
+| `/end-screen` | Pantalla final con la CTA, logo y usuario |
+| `/b-roll` | Inserta B-roll (tuyo o generado) sobre la voz |
+
+### 7.3 `pixel-pop-type` (subtítulos y textos)
+
+| Comando | Qué hace |
+|---|---|
+| `/type` | Subtítulos y textos en un solo render, elegidos según tu marca |
+| `/captions` | Subtítulos palabra por palabra (te ayuda a elegir estilo) |
+| `/captions-classic` · `-box` · `-pop` · `-karaoke` | Blanco con contorno · palabra en caja · palabras que saltan · palabras que se pintan |
+| `/captions-impact` · `-minimal` · `-typewriter` · `-neon` | 1–2 palabras gigantes · fino y discreto · letra por letra · brillo neón |
+| `/captions-highlighter` · `-bubble` · `-behind` · `-emoji` | Marcador · burbuja de chat · detrás de la persona · con emojis |
+| `/captions-elegant` · `-3d` · `-retro` · `-handwritten` | Serif dorado · letras con volumen · pixel de videojuego · manuscrito |
+| `/title-hook` · `/title-behind` | Gancho de texto al inicio, o título gigante detrás de la persona |
+| `/name-tag` · `/stat` | Nombre y cargo, cifra que cuenta |
+| `/quote` · `/keyword` | Cita con autor, palabra que golpea la pantalla |
+| `/section` · `/countdown` · `/poll` | Separador de partes, 3-2-1 o reloj de oferta, encuesta para comentar |
+| `/animated-text` | Texto libre con 9 animaciones (typewriter, slide, bounce, wave, blur, mask, outline, glitch, kinetic) |
+| `/fonts` | Hoja con las 44 fuentes incluidas y las de tu marca |
+| `/srt` · `/translate-captions` | Exportar `.srt` y subtítulos traducidos con los mismos tiempos |
+
+---
+
+## 8. Tu marca: la carpeta `.pixelpop/`
+
+`/brand` la crea a partir de la plantilla `plugins/pixel-pop-studio/templates/.pixelpop/`.
+
+| Archivo | Qué guarda | ¿Obligatorio? |
+|---|---|---|
+| `brand.md` | Negocio, oferta, audiencia y sus 10 dolores principales, pilares de contenido, redes, idioma (por defecto `es`) | Sí |
+| `voice.md` | Tono, tú o usted, palabras sí y no, emojis, ejemplos | Sí, para cualquier texto |
+| `design-system.md` | Colores hex, fuentes, logo, espaciados, componentes, lo que sí y no se hace | Sí, para cualquier pieza visual |
+| `config.json` | Formatos por defecto, usuarios de redes (banners y cierres), carpeta de material crudo, carpeta de audio propia | Recomendado |
+| `assets/` | `logos/`, `fonts/` (`.ttf`/`.otf`), `photos/` (producto), `references/` y `audio/` (tu música y jingles) | Opcional |
+
+- Para cambiar algo: `/brand` "ahora usamos usted" o "nuevo color principal #1F3A2E".
+- Sin `voice.md` y `design-system.md` Claude **no produce piezas**: te ofrece hacer `/brand` primero. Así nunca inventa tu
+  estilo.
+
+---
+
+## 9. Dónde quedan los archivos
+
+**En tu proyecto:**
+
+```
+Mi marca/
+├── .pixelpop/                 ← tu marca
+└── content/
+    ├── research/              ← investigaciones
+    ├── plans/                 ← calendarios de contenido
+    └── pieces/
+        └── 2026-12-04-errores-primer-carro/
+            ├── brief.md       ← objetivo y ángulo
+            ├── copy.md        ← textos y caption listo para pegar
+            ├── script.md      ← guion (videos)
+            ├── plan.json      ← plan de efectos (videos)
+            ├── timeline.json  ← línea de tiempo (videos de varios clips)
+            ├── prompts.json   ← lo que se pidió a la IA, modelo y costo
+            ├── credits.md     ← créditos de música y sonidos
+            ├── assets/        ← imágenes y clips generados o usados
+            └── renders/       ← imágenes y videos finales
+```
+
+Tus videos originales **nunca se modifican**: siempre sale un archivo nuevo.
+
+**En tu computador (`~/.pixelpop/`):**
+
+| Ruta | Qué es |
+|---|---|
+| `engine/` | Motor de video compartido (Node + Python + modelos) |
+| `engine/.cache/` | Caché de transcripciones, caras y recortes; se limpia sola (≤ 4 GB, 14 días) |
+| `credentials.env` | API key de APIMart (permisos 600, solo tu usuario la lee) |
+
+---
+
+## 10. Música y efectos de sonido
+
+El editor busca audio en este orden:
+
+1. `.pixelpop/assets/audio/` de tu proyecto (tu música, tu jingle).
+2. La carpeta que pongas en `config.json` → `audioLibraryDir`.
+3. La biblioteca del repo, `library/audio/{music,sfx}/` (vacía al inicio: la llenas tú; se guarda con Git LFS).
+
+Los nombres de las carpetas sirven de etiquetas: `music/tranquila/`, `music/energica/`, `sfx/whoosh/`, `sfx/pop/`.
+`/audio-library` la ordena e indexa (duración, volumen, BPM). Desde la terminal:
+
+```bash
+python3 engine/audio/library.py index --bpm
+```
+
+**Solo audio con licencia que permita usarlo:** CC0, CC-BY (Claude escribe el crédito en `credits.md`), música comprada o
+grabada por ti. No sirven licencias NC (no comercial), ND o SA, ni canciones bajadas de YouTube o Spotify. Ver
+[`library/audio/LICENSES.md`](library/audio/LICENSES.md). Si falta un efecto, Claude puede crearlo con *earshot*
+(opcional, se instala aparte).
+
+Reglas de mezcla que aplica el editor: música bajo la voz (ducking), voz normalizada a −14 LUFS / −1 dBTP, SFX ~80 ms antes
+del cambio de imagen, 2–5 SFX por pieza de motion.
+
+---
+
+## 11. IA generativa, costos y seguridad de la API key
+
+- **Proveedor:** APIMart (`engine/providers/`). Modelos configurados en `engine/providers/registry.json`: imagen
+  `gpt-image-2` y `gemini-2.5-flash-image-preview`; video `veo3.1-fast`, `veo3.1-quality` y `veo3.1-lite`. Agregar otro
+  proveedor es agregar un archivo nuevo en `engine/providers/`.
+- **Siempre ves el costo antes.** Claude primero hace una simulación (`--dry-run`) que muestra proveedor, modelo, cantidad y
+  costo estimado, y **espera tu "sí"**. Nunca genera nada pagado como prueba. Lo que se pidió y lo que costó queda en
+  `prompts.json` de la pieza.
+- **La IA hace la foto, no el texto.** En imágenes, la IA genera el fondo o la foto; los textos, el logo y las fuentes se ponen
+  encima con el compositor para que queden exactos.
+- **Dónde va la key:** solo en `~/.pixelpop/credentials.env` (permisos 600) o en la variable de entorno `APIMART_API_KEY`.
+  Nunca en el proyecto, en git, en los planes ni en los logs.
+
+Cómo guardarla (lo más seguro es escribirla tú en tu terminal, no se muestra en pantalla):
+
+```bash
+bash plugins/pixel-pop-studio/setup.sh --set-key
+```
+
+Otras opciones del mismo script: `--key-status` (dice `KEY_OK` o `KEY_MISSING`), `--forget-key` (la borra). También puedes
+pedirle a Claude "olvida mi clave de APIMart". Si el plugin está instalado desde el marketplace, `/studio-setup` te dice la
+ruta exacta del script.
+
+Sin key funciona todo lo demás: estrategia, copy, guiones, imágenes con tus propias fotos, edición de tus videos y subtítulos.
+
+---
+
+## 12. Reglas que Pixel Pop siempre respeta
+
+- **Nunca inventa datos:** precios, cifras, testimonios, fechas, direcciones, teléfonos ni enlaces. Si faltan, te los pide.
+- **Nunca inventa tu estilo:** colores, fuentes y voz salen de `.pixelpop/`.
+- **Una sola CTA por pieza**, y urgencia o escasez solo si son reales.
+- **Copyright:** sin personajes, logos ni marcas ajenas, sin "al estilo de" artistas vivos, sin parecidos a personas reales,
+  fuentes y música con licencia verificable.
+- **Aprobación entre fases** y antes de cualquier gasto con IA.
+- **Tus originales no se tocan** y los textos nunca tapan la cara (salvo los estilos "detrás de la persona").
+
+---
+
+## 13. Si algo falla
+
+1. Escribe **`/studio-setup`**: revisa herramientas, plugins, motor, API key y marca, arregla lo que puede y te muestra una
+   tabla con lo que está listo.
+2. Mensajes frecuentes y qué significan:
+
+| Aviso | Qué significa | Qué hacer |
+|---|---|---|
+| `MISSING_NODE` / `MISSING_PYTHON` / `MISSING_FFMPEG` | Falta una herramienta | Claude la instala; si tu equipo lo bloquea, instálala tú (el aviso dice cómo) |
+| `WARN_BROWSER_FALLBACK` | El render usa tu Chrome instalado | Nada, funciona igual |
+| `WARN_NO_BROWSER` | No hay navegador para renderizar | Instala Google Chrome y repite el setup con `--force`, o define `PIXELPOP_BROWSER=/ruta/a/chrome` |
+| `WARN_ASR_PARAKEET` | El servidor de modelos de Whisper está bloqueado | Nada: la transcripción usa Parakeet v3 (fuerza con `PIXELPOP_ASR=parakeet`) |
+| `WARN_ASR_UNAVAILABLE` | No se pudo instalar la transcripción | Reintenta más tarde; los subtítulos con texto dado siguen funcionando |
+| `WARN_SAM_UNAVAILABLE` | No se instaló el seguimiento de objetos fino | Se usa un método más liviano; `parallax-3d` queda desactivado |
+| `WARN_IMAGES_NOT_PREPARED` | Falló la preparación del compositor de imágenes | Se reintenta solo en el primer uso |
+| Algo se rompió tras actualizar | Dependencias desactualizadas | Corre el `setup.sh` del plugin de video con `--force` (conserva modelos y caché) |
+
+3. Si el computador tiene restricciones (descargas bloqueadas, proxy de empresa), usa el
+   [mensaje de configuración de respaldo](docs/GUIDE.es.md#mensaje-de-configuración-de-respaldo) de la guía.
+
+Diagnóstico completo desde la terminal (en una copia del repo):
+
+```bash
+bash plugins/pixel-pop-studio/setup.sh --doctor "ruta/a/mi-proyecto"
+```
+
+---
+
+## 14. Para desarrolladores
+
+### 14.1 Estructura del repo
+
+```
+.claude-plugin/marketplace.json      marketplace con los 3 plugins (versiones)
+engine/                              motor de video (FUENTE DE VERDAD)
+  render.mjs                         render de un video con un plan de capas (+ --still, --draft)
+  assemble.mjs                       línea de tiempo multi-clip → render.mjs (+ --map, --still, --draft)
+  srt.mjs · fonts.mjs                exportar .srt / traducir; hoja y catálogo de fuentes
+  smoke.mjs · test-effects.mjs       prueba rápida offline; pruebas de efectos
+  src/                               composiciones Remotion (Edit, Catalog) y efectos (effects/, lib/)
+  scripts/                           Python: transcripción, caras, recortes, beats…
+  audio/library.py                   índice de la biblioteca de audio
+  providers/                         IA generativa: base.py, apimart.py, cli.py, registry.json, `pixelpop`
+  public/fonts · public/emoji        44 fuentes libres y emojis Twemoji
+plugins/pixel-pop-studio/            STUDIO.md · knowledge/ · skills/ · compose/ · templates/.pixelpop/ · setup.sh
+plugins/pixel-pop-video/             EDITOR.md · skills/ · engine/ y library/ (copias sincronizadas) · setup.sh
+plugins/pixel-pop-type/              TYPE.md · skills/ · engine/ (copia sincronizada) · setup.sh
+library/audio/{music,sfx}/           biblioteca de audio (Git LFS) + LICENSES.md
+docs/GUIDE.es.md                     guía para personas no técnicas
+scripts/                             validate.mjs · sync-engine.sh · build-web-zips.sh
+.github/workflows/validate.yml       CI
+```
+
+### 14.2 Cómo se publica el motor
+
+- Se edita **solo** `engine/`. `scripts/sync-engine.sh` lo copia (sin `node_modules`, `.venv`, `.cache` ni modelos) dentro
+  de `pixel-pop-video` y `pixel-pop-type`, copia `library/audio` al plugin de video, copia el `setup.sh` del plugin de video al
+  de tipografía y lleva `engine/providers` al plugin de studio.
+- Cada plugin trae su copia porque los plugins instalados no ven el resto del repo. Al correr, su `setup.sh` instala la copia
+  en `~/.pixelpop/engine` solo si `VERSION` cambió (o con `--force`), y deja `.ready` y `.warnings`.
+- **Al cambiar el motor sube la versión** en `engine/VERSION` y en `plugin.json` + `marketplace.json` de video y type, y
+  corre el sync.
+
+### 14.3 Comandos de desarrollo
+
+```bash
+node scripts/validate.mjs
+```
+Valida manifiestos y las 117 skills (frontmatter, `name` = carpeta, comandos únicos entre plugins, rutas reales).
+
+```bash
+bash scripts/sync-engine.sh
+```
+Copia `engine/` y `library/audio` a los plugins. Con `--check` solo verifica que estén sincronizados (lo usa la CI).
+
+```bash
+node engine/smoke.mjs /tmp/pixelpop-smoke
+```
+Prueba offline del motor: crea un clip de prueba, renderiza 2 fotos de control y un borrador → `SMOKE_OK <archivos>`.
+
+```bash
+node plugins/pixel-pop-studio/compose/test/run.mjs
+```
+Prueba del compositor de imágenes con una marca ficticia (gratis, sin IA).
+
+```bash
+plugins/pixel-pop-studio/engine/providers/pixelpop gen image --prompt "test" --out /tmp/t.png --dry-run
+```
+Simula una generación: muestra modelo y costo estimado **sin llamar a la API**.
+
+```bash
+bash scripts/build-web-zips.sh
+```
+Empaqueta las skills de estrategia para claude.ai en `dist/web/`.
+
+```bash
+claude plugin validate .
+```
+Validación oficial del marketplace con Claude Code.
+
+### 14.4 Usar el motor directamente
+
+```bash
+cd ~/.pixelpop/engine
+node render.mjs video.mp4 plan.json out.mp4 --still 1.2,3.6   # fotos de control
+node render.mjs video.mp4 plan.json out.mp4 --draft           # borrador 720p
+node render.mjs video.mp4 plan.json out.mp4                   # final
+node assemble.mjs timeline.json out.mp4 --map                 # dónde cae cada clip
+node srt.mjs video.mp4 out.srt --language es --phrases phrases.json
+node fonts.mjs fuentes.png --brand ".pixelpop/assets/fonts/Marca.otf"
+```
+
+Ejemplo de `plan.json`:
+
+```json
+{
+  "layers": [
+    {"effect": "cut-silences", "from": 0, "to": 45},
+    {"effect": "title-hook", "from": 0.1, "to": 2.6, "text": "3 errores al comprar tu primer carro"},
+    {"effect": "zoom-in", "from": 5.2, "to": 6.4},
+    {"effect": "captions", "from": 2.6, "to": 45, "style": "karaoke", "corrections": {"wasap": "WhatsApp"}}
+  ],
+  "style": {"accent": "#E4572E", "sticker": "#F7C548", "titleFont": ".pixelpop/assets/fonts/Marca-Bold.otf"},
+  "format": "vertical",
+  "sound": true
+}
+```
+
+Formatos: `vertical` (1080×1920), `portrait` (1080×1350), `square`, `horizontal` u `original`. La referencia completa de
+efectos y opciones está en [`plugins/pixel-pop-video/EDITOR.md`](plugins/pixel-pop-video/EDITOR.md) y
+[`plugins/pixel-pop-type/TYPE.md`](plugins/pixel-pop-type/TYPE.md); la de imágenes en
+[`plugins/pixel-pop-studio/STUDIO.md`](plugins/pixel-pop-studio/STUDIO.md).
+
+### 14.5 Agregar un comando o un efecto
+
+1. **Skill nueva:** crea `plugins/<plugin>/skills/<comando>/SKILL.md` con frontmatter `name` (igual a la carpeta) y
+   `description` (entre comillas si contiene `: `), en inglés, con frases de activación en español.
+2. **Efecto nuevo:** componente en `engine/src/effects/`, regístralo en `engine/src/Edit.tsx` y en la lista `KNOWN` de
+   `engine/render.mjs`; documéntalo en EDITOR.md o TYPE.md.
+3. Sube versiones, corre `sync-engine.sh`, `validate.mjs` y `smoke.mjs`.
+
+### 14.6 CI
+
+`.github/workflows/validate.yml` corre en cada push y PR: `validate.mjs`, `build-web-zips.sh` y `sync-engine.sh --check`.
+
+---
+
+## 15. Licencia y créditos
+
+Apache-2.0. El código de terceros y sus licencias están en [`NOTICE.md`](NOTICE.md):
+
+- Motor de efectos y tipografía derivado de **efectos-converzzo** y **tipografia-converzzo** (MIT, © Converzzo).
+- Fuentes de **Google Fonts** (SIL OFL 1.1 / Apache 2.0, uso comercial permitido) y emojis **Twemoji** (CC-BY 4.0).
+- **Remotion** tiene su propia licencia: es gratis para personas y empresas pequeñas; empresas más grandes necesitan una
+  licencia de empresa (ver remotion.dev/license).

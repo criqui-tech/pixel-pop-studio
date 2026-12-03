@@ -1,0 +1,59 @@
+{
+  "name": "pixel-pop-studio",
+  "owner": {
+    "name": "criqui-tech",
+    "url": "https://github.com/criqui-tech"
+  },
+  "metadata": {
+    "description": "Brand-agnostic content studio for Claude: research, planning, hooks, storytelling, CTAs, copy, scripts, images and pro video editing. Each project brings its own design system and brand voice."
+  },
+  "plugins": [
+    {
+      "name": "pixel-pop-studio",
+      "source": "./plugins/pixel-pop-studio",
+      "description": "Content strategy and production: research, content plans, hooks, storytelling, CTAs, copy, video scripts, image pieces (posts, carousels, banners, flyers, thumbnails) and QA review.",
+      "version": "0.2.0",
+      "license": "Apache-2.0",
+      "keywords": [
+        "content",
+        "social-media",
+        "copywriting",
+        "hooks",
+        "storytelling",
+        "carousel",
+        "instagram",
+        "tiktok"
+      ]
+    },
+    {
+      "name": "pixel-pop-video",
+      "source": "./plugins/pixel-pop-video",
+      "description": "Professional video editor driven by plain language: effects, transitions, motion graphics, lower thirds, social banners, B-roll, music and SFX, plus AI-generated clips. Edits recorded footage, generated video or both.",
+      "version": "0.3.1",
+      "license": "Apache-2.0",
+      "keywords": [
+        "video",
+        "reels",
+        "tiktok",
+        "youtube",
+        "remotion",
+        "motion-graphics",
+        "sfx"
+      ]
+    },
+    {
+      "name": "pixel-pop-type",
+      "source": "./plugins/pixel-pop-type",
+      "description": "Animated captions and on-screen text for video: 16 caption styles, title hooks, name tags, stats, title behind the person, quotes, keywords, sections, countdowns, polls and animated text, plus .srt export and translated captions, always in the brand's fonts and colors (44 free fonts included).",
+      "version": "0.3.1",
+      "license": "Apache-2.0",
+      "keywords": [
+        "captions",
+        "subtitles",
+        "typography",
+        "kinetic-text",
+        "srt"
+      ]
+    }
+  ]
+}

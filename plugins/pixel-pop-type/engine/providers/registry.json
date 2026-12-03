@@ -1,0 +1,96 @@
+{
+  "_comment": "Providers and models for `pixelpop gen`. Prices are ESTIMATES in USD used only to show the user a number before spending; the provider-reported cost is recorded after each task. Endpoints/params verified against docs.apimart.ai on 2026-12-02. Models with price_verified=false have no published per-item price we could confirm — the CLI says so.",
+  "default_provider": "apimart",
+  "providers": {
+    "apimart": {
+      "base_url": "https://api.apimart.ai",
+      "env_var": "APIMART_API_KEY",
+      "keys_url": "https://apimart.ai/keys",
+      "endpoints": {
+        "image": "/v1/images/generations",
+        "video": "/v1/videos/generations",
+        "task": "/v1/tasks/{task_id}"
+      },
+      "url_ttl_hours": 24,
+      "default_models": { "image": "gpt-image-2", "video": "veo3.1-fast" },
+      "models": {
+        "gpt-image-2": {
+          "kind": "image",
+          "label": "GPT Image 2 (APIMart channel)",
+          "sizes": ["1:1", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "16:9", "9:16", "2:1", "1:2", "3:1", "1:3", "21:9", "9:21"],
+          "accepts_pixel_size": true,
+          "resolutions": ["1k", "2k", "4k"],
+          "default_resolution": "1k",
+          "max_n_per_request": 1,
+          "max_references": 15,
+          "supports_seed": false,
+          "price_unit": "per_item",
+          "price_usd": { "1k": 0.01, "2k": 0.015, "4k": 0.022 },
+          "price_verified": true,
+          "price_note": "Rounded up from apimart.ai/en/model/gpt-image-2 (Gold tier)."
+        },
+        "gemini-2.5-flash-image-preview": {
+          "kind": "image",
+          "label": "Nano Banana (Gemini 2.5 Flash Image)",
+          "sizes": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"],
+          "accepts_pixel_size": false,
+          "resolutions": ["1K"],
+          "default_resolution": "1K",
+          "max_n_per_request": 1,
+          "max_references": 14,
+          "max_prompt_chars": 1000,
+          "supports_seed": false,
+          "price_unit": "per_item",
+          "price_usd": { "default": 0.04 },
+          "price_verified": false,
+          "price_note": "Unverified conservative estimate; check apimart.ai model page."
+        },
+        "veo3.1-fast": {
+          "kind": "video",
+          "label": "Veo 3.1 Fast",
+          "aspect_ratios": ["16:9", "9:16"],
+          "resolutions": ["720p", "1080p", "4k"],
+          "default_resolution": "720p",
+          "durations": [8],
+          "default_duration": 8,
+          "max_references": 3,
+          "max_n_per_request": 1,
+          "price_unit": "per_item",
+          "price_usd": { "default": 0.5 },
+          "price_verified": false,
+          "price_note": "Unverified conservative estimate per 8 s clip; check apimart.ai model page."
+        },
+        "veo3.1-quality": {
+          "kind": "video",
+          "label": "Veo 3.1 Quality",
+          "aspect_ratios": ["16:9", "9:16"],
+          "resolutions": ["720p", "1080p", "4k"],
+          "default_resolution": "720p",
+          "durations": [8],
+          "default_duration": 8,
+          "max_references": 3,
+          "max_n_per_request": 1,
+          "price_unit": "per_item",
+          "price_usd": { "default": 2.0 },
+          "price_verified": false,
+          "price_note": "Unverified conservative estimate per 8 s clip; check apimart.ai model page."
+        },
+        "veo3.1-lite": {
+          "kind": "video",
+          "label": "Veo 3.1 Lite (text-to-video only, no duration/references)",
+          "aspect_ratios": ["16:9", "9:16"],
+          "resolutions": ["720p", "1080p"],
+          "default_resolution": "720p",
+          "durations": [],
+          "default_duration": 8,
+          "max_references": 0,
+          "max_n_per_request": 1,
+          "price_unit": "per_item",
+          "price_usd": { "default": 0.3 },
+          "price_verified": false,
+          "price_note": "Unverified conservative estimate; check apimart.ai model page."
+        }
+      }
+    }
+  }
+}

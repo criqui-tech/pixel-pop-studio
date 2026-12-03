@@ -1,0 +1,14 @@
+{
+  "template": "carousel",
+  "preset": "ig-portrait",
+  "name": "carousel",
+  "handle": "@democafe",
+  "theme": "light",
+  "slides": [
+    { "kicker": "Guía rápida", "headline": "3 errores que arruinan tu *café* en casa", "theme": "brand" },
+    { "headline": "Agua demasiado caliente", "body": "Hierve y espera 30 segundos antes de verter." },
+    { "headline": "Molienda incorrecta", "bullets": ["Fina para espresso", "Media para filtro", "Gruesa para prensa"] },
+    { "headline": "Café molido hace semanas", "body": "Muele justo antes de preparar: el aroma se va rápido." },
+    { "headline": "¿Lo guardas para tu próxima taza?", "cta": "Guárdalo", "theme": "brand" }
+  ]
+}

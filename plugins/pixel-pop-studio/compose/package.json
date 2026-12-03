@@ -1,0 +1,10 @@
+{
+  "name": "pixelpop-compose",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Deterministic HTML/CSS -> PNG composer for Pixel Pop image pieces",
+  "type": "module",
+  "bin": { "pixelpop-compose": "render.mjs" },
+  "scripts": { "test": "node test/run.mjs" },
+  "dependencies": { "playwright-core": "1.65.2" }
+}

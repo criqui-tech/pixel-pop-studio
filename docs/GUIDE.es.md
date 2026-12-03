@@ -1,0 +1,289 @@
+# Guía de Pixel Pop Studio
+
+Esta guía es para ti si quieres crear contenido para redes con Claude **sin saber programar**. Explica cómo instalarlo, qué
+pedirle y qué hacer si algo falla. No necesitas escribir comandos: tú le hablas a Claude como a una persona y Claude hace el
+trabajo en tu computador.
+
+---
+
+## 1. ¿Qué es?
+
+Pixel Pop Studio es un conjunto de habilidades para Claude que cubre todo el proceso de un contenido:
+
+**idea → investigación → plan → gancho → guion o textos → imagen o video → revisión → listo para publicar**
+
+Viene en tres partes (plugins). Instala las que necesites:
+
+| Plugin | Para qué sirve |
+|---|---|
+| **pixel-pop-studio** | Estrategia y textos: investigación, calendario de contenido, ganchos, historias, llamados a la acción, copies, guiones. Y piezas de imagen: posts, carruseles, banners, flyers, miniaturas e historias. |
+| **pixel-pop-video** | Editor de video: corta silencios, limpia la voz, zooms, transiciones, gráficos (precios, pasos, comparativos, nombres), música y efectos de sonido, y clips generados con IA. |
+| **pixel-pop-type** | Subtítulos animados (16 estilos) y textos en pantalla: gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta y texto animado. |
+
+**Tu marca es tuya.** Pixel Pop no trae colores, fuentes ni forma de hablar de nadie. Cada proyecto guarda los suyos en una
+carpeta llamada `.pixelpop/` y todo lo que se crea respeta esa marca.
+
+---
+
+## 2. Qué necesitas
+
+- Un plan de pago de Claude (Pro, Max, Team o Enterprise).
+- La **app de Claude para escritorio** (Mac o Windows), usando la pestaña **Code**, o **Claude Code** en la terminal.
+  En claude.ai (navegador) solo funciona la parte de estrategia y textos (ver sección 10).
+- Unos **5 GB libres** en el disco y conexión a internet la primera vez (se descargan herramientas y modelos).
+- Opcional: una cuenta de **APIMart** si quieres que la IA genere imágenes o clips de video. Sin ella, todo lo demás
+  funciona: textos, guiones, piezas con tus propias fotos, edición de tus videos y subtítulos.
+
+No tienes que instalar nada a mano: la primera vez Claude instala lo que falte (Node.js, Python y ffmpeg). Puede que tu
+computador te pida tu contraseña para permitirlo.
+
+---
+
+## 3. Instalar
+
+### App de Claude (Mac o Windows)
+1. Abre la app y ve a **Personalizar → Plugins**.
+2. Toca **Agregar → Agregar marketplace** y escribe: `criqui-tech/pixel-pop-studio`. Toca **Sincronizar**.
+3. Busca cada plugin (**pixel-pop-studio**, **pixel-pop-video**, **pixel-pop-type**) y toca **Agregar**.
+
+### Claude Code (terminal)
+Escribe estos mensajes en Claude Code, uno por uno:
+```
+/plugin marketplace add criqui-tech/pixel-pop-studio
+/plugin install pixel-pop-studio@pixel-pop-studio
+/plugin install pixel-pop-video@pixel-pop-studio
+/plugin install pixel-pop-type@pixel-pop-studio
+```
+
+### Actualizar
+Cuando salgan mejoras: en la app, **Personalizar → Plugins → Pixel Pop Studio → Sincronizar**; en Claude Code,
+`/plugin marketplace update pixel-pop-studio`. Tus marcas y tus contenidos no se tocan.
+
+---
+
+## 4. Primer uso (una sola vez)
+
+1. **Abre la carpeta de tu proyecto** en Claude (la carpeta de tu negocio o de tu cliente; si no tienes una, crea una carpeta
+   vacía, por ejemplo `Mi marca`).
+2. Escribe **`/studio-setup`**. Claude:
+   - instala lo que falte en tu computador,
+   - prepara el editor de video (tarda de 10 a 40 minutos según tu conexión y descarga unos 2 GB, solo la primera vez),
+   - te pregunta si quieres conectar APIMart y guarda tu clave **solo en tu computador**,
+   - hace una prueba corta y te muestra una tabla con lo que quedó listo.
+3. Escribe **`/brand`**. Claude busca tu marca en la carpeta (colores, fuentes, logo, textos de tu web) y te hace pocas
+   preguntas: a qué te dedicas, a quién le hablas, cómo hablas, qué dolores tiene tu audiencia. Al final te muestra un
+   resumen para que lo corrijas.
+
+Si trabajas para varias marcas, usa **una carpeta por marca** y haz `/brand` en cada una.
+
+---
+
+## 5. Cómo pedir las cosas
+
+Puedes hablar normal ("hazme un carrusel sobre…") o usar un comando. Si no sabes por dónde empezar, escribe **`/studio`** y lo
+que quieres lograr. Claude avanza por fases y **te pide tu visto bueno entre una y otra**.
+
+### Recetas
+
+**Un mes de contenido**
+> `/studio` quiero el contenido de diciembre para Instagram y TikTok, 3 publicaciones por semana
+
+Claude investiga (`/research`), arma el calendario (`/content-plan`) con gancho, formato, llamado a la acción y la idea de
+imagen de cada pieza. Después puedes producir cada pieza desde el plan.
+
+**Un carrusel**
+> `/carousel` los 3 errores al comprar tu primer carro
+
+Siempre te pregunta primero **el formato y el tamaño** (por ejemplo 1080×1350 para el feed de Instagram) y cuántas láminas.
+Escribe los textos con tu voz, arma las láminas con tus fuentes y tu logo, y te muestra el resultado.
+
+**Un post, flyer, banner o miniatura**
+> `/post` lanzamiento del nuevo sérum · `/flyer` taller del 14 de diciembre · `/thumbnail` para mi video de YouTube
+
+**Un guion para video**
+> `/script` reel de 30 segundos sobre cómo elegir talla
+
+El guion dice, toma por toma, qué se graba, qué se genera con IA y qué gráficos van, con efectos de sonido y música.
+
+**Editar un video que grabaste**
+> `/video-edit` (adjunta o nombra el video) "edítalo para reel"
+
+Claude corta los silencios, limpia la voz, propone de 3 a 6 efectos en los momentos clave, música de tu biblioteca y efectos
+de sonido. Te muestra el plan en una tabla, después **fotos de control**, y al final el video.
+
+**Subtítulos**
+> `/captions` o un estilo concreto: `/captions-karaoke`, `/captions-elegant`, `/captions-neon`…
+
+Si no eliges estilo, Claude escoge uno que vaya con tu marca. Revisa los nombres y marcas que el transcriptor escribe mal antes
+de entregar. Para subtítulos y textos juntos: **`/type`**.
+
+**Subtítulos en otro idioma o archivo .srt**
+> `/translate-captions` al inglés · `/srt` para subir a YouTube
+
+**Video con IA o mixto**
+> `/video-generate` un clip de 5 segundos de una taza de café humeante · `/video-assemble` con el guion de la pieza
+
+Antes de generar, Claude te muestra **qué va a crear y cuánto cuesta**. Nada se genera sin tu "sí".
+
+**Revisar antes de publicar**
+> `/review`
+
+Puntaje y correcciones: gancho en los primeros 3 segundos, una sola llamada a la acción, ortografía, zonas seguras de cada red,
+derechos de autor y fidelidad a tu marca.
+
+### Consejos
+- **Da los datos reales**: precios, fechas, direcciones, teléfonos, resultados. Claude **nunca los inventa**; si faltan, te
+  los pregunta.
+- Para cambios, dilo con tus palabras: "más grande", "otro color", "quita la música", "el gancho más corto". Claude ajusta el
+  plan y vuelve a generar.
+- Pide "muéstrame opciones" cuando no estés seguro: ganchos, estilos de subtítulos y textos vienen en varias variantes.
+
+---
+
+## 6. Dónde quedan tus archivos
+
+Todo queda en la carpeta de tu proyecto:
+
+```
+Mi marca/
+├── .pixelpop/            ← tu marca (ver sección 7)
+└── content/
+    ├── research/         ← investigaciones
+    ├── plans/            ← calendarios de contenido
+    └── pieces/
+        └── 2026-12-04-errores-primer-carro/
+            ├── brief.md      ← objetivo y ángulo de la pieza
+            ├── copy.md       ← textos y caption listo para pegar
+            ├── script.md     ← guion (videos)
+            ├── prompts.json  ← lo que se pidió a la IA y lo que costó
+            ├── credits.md    ← créditos de música y sonidos
+            └── renders/      ← imágenes y videos finales
+```
+
+Tus videos originales **nunca se modifican**: siempre sale un archivo nuevo.
+
+---
+
+## 7. Tu marca (`.pixelpop/`)
+
+| Archivo | Qué guarda |
+|---|---|
+| `brand.md` | A qué te dedicas, tu oferta, tu audiencia y sus 10 dolores principales, tus temas, redes e idioma. |
+| `voice.md` | Cómo hablas: tono, palabras que sí y que no, tú o usted, emojis, ejemplos. |
+| `design-system.md` | Colores (en código hex), fuentes, logo, reglas de lo que sí y no se hace. |
+| `config.json` | Formatos por defecto, tus usuarios en redes (para banners y cierres), carpeta de material crudo. |
+| `assets/` | Logos, fuentes (`assets/fonts`), fotos de producto, tu propia música (`assets/audio`). |
+
+- Para cambiar algo, escribe `/brand` y di qué cambia ("ahora usamos usted", "nuevo color principal #1F3A2E").
+- Si tu marca usa fuentes propias, copia los archivos `.ttf` u `.otf` en `.pixelpop/assets/fonts/`. Escribe `/fonts` para
+  verlas junto a las 44 fuentes gratuitas incluidas.
+- Sin `voice.md` y `design-system.md` Claude no produce piezas: te ofrece hacer `/brand` primero. Así nunca inventa tu estilo.
+
+---
+
+## 8. Música y efectos de sonido
+
+El editor busca música y efectos en este orden:
+1. `.pixelpop/assets/audio/` de tu proyecto (tu música, tu jingle),
+2. la carpeta que pongas en `config.json` → `audioLibraryDir`,
+3. la biblioteca que viene con el plugin.
+
+Organiza por carpetas, porque los nombres de las carpetas sirven de etiquetas: `music/tranquila/`, `music/energica/`,
+`sfx/whoosh/`, `sfx/pop/`. Pide `/audio-library` para que Claude la ordene y la revise.
+
+**Solo música con licencia que permita usarla:** CC0, CC-BY (Claude escribe el crédito en `credits.md`), música comprada o
+grabada por ti. **No** sirve música con licencias "NC" (no comercial), "ND" o "SA", ni canciones bajadas de YouTube o Spotify.
+Si falta un efecto de sonido, Claude puede crearlo con *earshot* (opcional, se instala aparte).
+
+---
+
+## 9. IA y costos (APIMart)
+
+- APIMart cobra por cada imagen o clip generado. **Claude siempre te muestra antes** el modelo, cuántas piezas y el costo
+  estimado, y **espera tu "sí"**. Las pruebas y los cambios de textos o diseño sobre una imagen ya generada no cuestan nada.
+- Para conectarla: `/studio-setup`. Crea tu clave en apimart.ai (cuenta → API keys). Lo más seguro es escribirla tú mismo en
+  la terminal cuando Claude te lo indique (no se muestra en pantalla).
+- La clave se guarda **solo en tu computador** (`~/.pixelpop/credentials.env`). Nunca va al proyecto, a git ni a ningún otro
+  archivo. Para borrarla, pídele a Claude "olvida mi clave de APIMart".
+- Las imágenes de IA se usan como **fondo o foto**: los textos, tu logo y tus fuentes se ponen encima con diseño, para que
+  queden exactos y sin errores de ortografía.
+
+---
+
+## 10. En claude.ai (navegador)
+
+En el navegador no se pueden instalar herramientas ni editar video, pero sí usar la estrategia y los textos: investigación,
+calendario, ganchos, historias, llamados a la acción, copies, guiones y prompts de imagen.
+1. Consigue los `.zip`: en la app de escritorio pídele a Claude *"descarga el repositorio criqui-tech/pixel-pop-studio y
+   genera los zips para claude.ai"* (usa `bash scripts/build-web-zips.sh`; quedan en `dist/web/`).
+2. En claude.ai: **Configuración → Capacidades → Skills → Subir skill**, uno por uno.
+3. Pega tu `brand.md` y `voice.md` en la conversación (o en un Proyecto de Claude) para que respete tu marca.
+
+---
+
+## 11. Lo que Pixel Pop siempre respeta
+
+- **No inventa datos**: precios, cifras, fechas, direcciones, teléfonos, testimonios ni resultados.
+- **Derechos de autor**: nada de personajes, logos o marcas ajenas, ni "al estilo de" un artista vivo, ni parecidos con
+  personas reales. Música y fuentes solo con licencia válida.
+- **Una sola llamada a la acción por pieza**, y urgencia solo si es real.
+- **Tu marca manda**: colores, fuentes y tono salen de `.pixelpop/`.
+- **Nada se publica solo**: Claude te entrega los archivos; tú decides cuándo y dónde publicar.
+
+---
+
+## 12. Si algo falla
+
+Primero escribe **`/studio-setup`**: revisa todo, arregla lo que puede y te dice qué pasa en una tabla.
+
+| Lo que ves | Qué hacer |
+|---|---|
+| "Falta Node / Python / ffmpeg" | Claude lo instala. Si tu computador pide contraseña, escríbela. En Windows puede pedir abrir una terminal nueva. |
+| La primera edición tarda mucho | Es normal la primera vez: instala herramientas y modelos (unos 2 GB, de 10 a 40 minutos). Después es mucho más rápido. |
+| El render falla por el navegador | Instala Google Chrome y vuelve a escribir `/studio-setup`. |
+| Los subtítulos escriben mal un nombre | Dile a Claude cómo se escribe: lo corrige en todo el video. |
+| "No encuentro tu marca" | Estás en otra carpeta. Abre la carpeta del proyecto o escribe `/brand`. |
+| La IA no genera | Revisa tu saldo en apimart.ai o vuelve a guardar la clave con `/studio-setup`. |
+| Se ve raro después de actualizar | Escribe "reinstala el motor de video" (Claude corre la instalación de nuevo sin borrar nada tuyo). |
+
+### Mensaje de configuración de respaldo
+Si nada de lo anterior funciona (por ejemplo, en un computador con restricciones de la empresa), copia y pega este mensaje
+en Claude:
+
+> Configura Pixel Pop Studio en este computador. Corre `/studio-setup` y sigue todos sus pasos sin pedirme comandos. Si la
+> descarga del navegador de Remotion falla, usa el Chrome o Chromium instalado (variable `PIXELPOP_BROWSER`). Si no se puede
+> descargar el modelo de Whisper, usa Parakeet (`PIXELPOP_ASR=parakeet`). Si SAM 2.1 no se instala, sigue sin él y avísame qué
+> efectos quedan limitados. Si algo ya estaba instalado pero falla, corre el `setup.sh` del plugin de video con `--force`.
+> Al final muéstrame una tabla con lo que quedó listo y lo que no, y una prueba de imagen y de video.
+
+---
+
+## 13. Palabras que vas a escuchar
+
+| Palabra | Qué significa |
+|---|---|
+| **Gancho (hook)** | Lo primero que se ve o se escucha; decide si la gente se queda. Puede ser verbal, visual, de texto o de sonido. |
+| **CTA** | Llamado a la acción: guardar, comentar, compartir, seguir, escribir por WhatsApp… Uno por pieza. |
+| **Zona de enganche** | Los segundos después del gancho que confirman que vale la pena quedarse. |
+| **Copy** | Los textos: los de la imagen o el video y el caption de la publicación. |
+| **B-roll** | Tomas de apoyo que se ven mientras sigue la voz. |
+| **Lower third** | El cartel con nombre y cargo en la parte baja de la pantalla. |
+| **Render** | Cuando el computador "fabrica" el video o la imagen final. |
+| **Fotos de control** | Capturas rápidas del video antes del render final, para revisar que todo se vea bien. |
+| **Zona segura** | La parte de la pantalla que no tapan los botones de Instagram o TikTok. |
+| **Marketplace / plugin** | La tienda de donde instalas Pixel Pop / cada una de sus partes. |
+
+---
+
+## 14. Todos los comandos
+
+La lista completa está en el [README](../README.md). Los más usados:
+
+- **Estrategia y textos:** `/studio`, `/brand`, `/research`, `/content-plan`, `/hook`, `/story`, `/cta`, `/copy`, `/script`, `/review`
+- **Imágenes:** `/post`, `/carousel`, `/banner`, `/flyer`, `/thumbnail`, `/story-frame`, `/generate`
+- **Video:** `/video`, `/video-edit`, `/video-generate`, `/video-assemble`, `/cut-silences`, `/zoom-in`, `/transition`, `/music`,
+  `/sfx`, `/lower-third`, `/end-screen` y más de 50 efectos (pídele a Claude "muéstrame los efectos")
+- **Subtítulos y textos:** `/type`, `/captions`, `/captions-<estilo>`, `/title-hook`, `/title-behind`, `/keyword`, `/poll`,
+  `/animated-text`, `/fonts`, `/srt`, `/translate-captions`
+
+¿Dudas? Pregúntale a Claude: "¿cómo hago…?". Conoce todos los comandos y te guía paso a paso.
