@@ -38,8 +38,8 @@ Un **marketplace** con tres plugins. Puedes instalar solo los que necesites.
 | Plugin | Versión | Para qué | Comandos |
 |---|---|---|---|
 | `pixel-pop-studio` | 0.2.0 | Estrategia y producción: investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, piezas de imagen (posts, carruseles, banners, flyers, miniaturas, historias), generación con IA y revisión de calidad | 18 |
-| `pixel-pop-video` | 0.3.1 | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | 68 |
-| `pixel-pop-type` | 0.3.1 | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), `.srt` y subtítulos traducidos, con las fuentes de tu marca + 44 fuentes libres | 31 |
+| `pixel-pop-video` | 0.3.2 | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | 68 |
+| `pixel-pop-type` | 0.3.2 | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), `.srt` y subtítulos traducidos, con las fuentes de tu marca + 44 fuentes libres | 31 |
 
 Dónde funciona cada parte:
 
@@ -488,7 +488,9 @@ El editor busca audio en este orden:
 
 1. `.pixelpop/assets/audio/` de tu proyecto (tu música, tu jingle).
 2. La carpeta que pongas en `config.json` → `audioLibraryDir`.
-3. La biblioteca del repo, `library/audio/{music,sfx}/` (vacía al inicio: la llenas tú; se guarda con Git LFS).
+3. Tu biblioteca personal, `~/.pixelpop/library/audio/{music,sfx}/` (fuera del repo: aquí va el audio que puedes usar
+   pero no redistribuir, como el de Pixabay).
+4. La biblioteca del repo, `library/audio/{music,sfx}/` (vacía al inicio: la llenas tú; se guarda con Git LFS).
 
 Los nombres de las carpetas sirven de etiquetas: `music/tranquila/`, `music/energica/`, `sfx/whoosh/`, `sfx/pop/`.
 `/audio-library` la ordena e indexa (duración, volumen, BPM). Desde la terminal:
@@ -501,6 +503,18 @@ python3 engine/audio/library.py index --bpm
 grabada por ti. No sirven licencias NC (no comercial), ND o SA, ni canciones bajadas de YouTube o Spotify. Ver
 [`library/audio/LICENSES.md`](library/audio/LICENSES.md). Si falta un efecto, Claude puede crearlo con *earshot*
 (opcional, se instala aparte).
+
+**Pack inicial (Pixabay).** [`library/audio/catalog.json`](library/audio/catalog.json) lista 26 audios de Pixabay: 6 pistas
+de café/lofi y 20 efectos (transiciones, glitches, pops, clics). La licencia de Pixabay deja usarlos en videos sin dar
+crédito, pero no repartir los archivos, así que el repo trae solo la lista con el enlace de cada uno. Descárgalos de su
+página (sin cambiarles el nombre) y colócalos con:
+
+```bash
+python3 engine/audio/library.py import ~/Downloads
+```
+
+El comando los ordena en tu biblioteca personal, anota la licencia y dice cuáles faltan. Sin carpeta, solo muestra lo que
+falta.
 
 Reglas de mezcla que aplica el editor: música bajo la voz (ducking), voz normalizada a −14 LUFS / −1 dBTP, SFX ~80 ms antes
 del cambio de imagen, 2–5 SFX por pieza de motion.
@@ -593,7 +607,7 @@ engine/                              motor de video (FUENTE DE VERDAD)
 plugins/pixel-pop-studio/            STUDIO.md · knowledge/ · skills/ · compose/ · templates/.pixelpop/ · setup.sh
 plugins/pixel-pop-video/             EDITOR.md · skills/ · engine/ y library/ (copias sincronizadas) · setup.sh
 plugins/pixel-pop-type/              TYPE.md · skills/ · engine/ (copia sincronizada) · setup.sh
-library/audio/{music,sfx}/           biblioteca de audio (Git LFS) + LICENSES.md
+library/audio/{music,sfx}/           biblioteca de audio (Git LFS) + LICENSES.md + catalog.json (pack de Pixabay, solo enlaces)
 docs/GUIDE.es.md                     guía para personas no técnicas
 scripts/                             validate.mjs · sync-engine.sh · build-web-zips.sh
 .github/workflows/validate.yml       CI

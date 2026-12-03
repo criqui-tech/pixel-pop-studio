@@ -1,0 +1,172 @@
+{
+ "version": 1,
+ "name": "Pixabay starter pack",
+ "license": "Pixabay Content License",
+ "license_url": "https://pixabay.com/service/license-summary/",
+ "credit": "optional: {author} (Pixabay)",
+ "note": "The audio files are NOT in this repository: the Pixabay Content License allows using them in videos but not redistributing the raw files. Download each file from its source page (keep the file name Pixabay gives it) and run: library.py import <download folder>. Some Pixabay music is registered with YouTube Content ID; clear a claim with the license certificate from the track's page.",
+ "files": [
+  {
+   "path": "music/cafe-chill/alex-morgan-cafe-jazz-coffee-shop-music-564287.mp3",
+   "source": "https://pixabay.com/music/id-564287/",
+   "author": "alex-morgan",
+   "duration": 479.42,
+   "bpm": 161.5
+  },
+  {
+   "path": "music/cafe-chill/alex-morgan-jazz-cafe-midnight-club-music-564283.mp3",
+   "source": "https://pixabay.com/music/id-564283/",
+   "author": "alex-morgan",
+   "duration": 199.34,
+   "bpm": 110.0
+  },
+  {
+   "path": "music/cafe-chill/andriih-cafe-cafe-music-575986.mp3",
+   "source": "https://pixabay.com/music/id-575986/",
+   "author": "andriih",
+   "duration": 124.84,
+   "bpm": 99.4
+  },
+  {
+   "path": "music/cafe-chill/atlasaudio-coffee-jazz-617555.mp3",
+   "source": "https://pixabay.com/music/id-617555/",
+   "author": "atlasaudio",
+   "duration": 312.66,
+   "bpm": 114.8
+  },
+  {
+   "path": "music/cafe-chill/nastelbom-coffee-437346.mp3",
+   "source": "https://pixabay.com/music/id-437346/",
+   "author": "nastelbom",
+   "duration": 158.35,
+   "bpm": 83.4
+  },
+  {
+   "path": "music/cafe-chill/zephiramusic-cafe-lofi-591791.mp3",
+   "source": "https://pixabay.com/music/id-591791/",
+   "author": "zephiramusic",
+   "duration": 109.34,
+   "bpm": 82.0
+  },
+  {
+   "path": "sfx/camera/malarbrush-camera-flash-204151.mp3",
+   "source": "https://pixabay.com/sound-effects/id-204151/",
+   "author": "malarbrush",
+   "duration": 1.75
+  },
+  {
+   "path": "sfx/glitch/soulfuljamtracks-glitch-fx-transitions-9-378582.mp3",
+   "source": "https://pixabay.com/sound-effects/id-378582/",
+   "author": "soulfuljamtracks",
+   "duration": 1.66
+  },
+  {
+   "path": "sfx/glitch/sound_garage-glitch-fx-transitions-6-311803.mp3",
+   "source": "https://pixabay.com/sound-effects/id-311803/",
+   "author": "sound_garage",
+   "duration": 1.15
+  },
+  {
+   "path": "sfx/glitch/sound_garage-glitch-fx-transitions-8-311809.mp3",
+   "source": "https://pixabay.com/sound-effects/id-311809/",
+   "author": "sound_garage",
+   "duration": 2.4
+  },
+  {
+   "path": "sfx/impact/dyablintones-impact-fx-163419.mp3",
+   "source": "https://pixabay.com/sound-effects/id-163419/",
+   "author": "dyablintones",
+   "duration": 15.46
+  },
+  {
+   "path": "sfx/misc/dragon-studio-hum-390295.mp3",
+   "source": "https://pixabay.com/sound-effects/id-390295/",
+   "author": "dragon-studio",
+   "duration": 1.1
+  },
+  {
+   "path": "sfx/pop/soundreality-bubble-pop-424583.mp3",
+   "source": "https://pixabay.com/sound-effects/id-424583/",
+   "author": "soundreality",
+   "duration": 3.74
+  },
+  {
+   "path": "sfx/pop/universfield-bubble-pop-06-351337.mp3",
+   "source": "https://pixabay.com/sound-effects/id-351337/",
+   "author": "universfield",
+   "duration": 1.06
+  },
+  {
+   "path": "sfx/pop/universfield-bubble-pop-08-351339.mp3",
+   "source": "https://pixabay.com/sound-effects/id-351339/",
+   "author": "universfield",
+   "duration": 1.08
+  },
+  {
+   "path": "sfx/transition/aviana_phoenix-soft-transition-338894.mp3",
+   "source": "https://pixabay.com/sound-effects/id-338894/",
+   "author": "aviana_phoenix",
+   "duration": 7.0
+  },
+  {
+   "path": "sfx/transition/chakong-sci-fi-sound-fxs-riser-woosh-sweep-logo-appears-intro-move-288764.mp3",
+   "source": "https://pixabay.com/sound-effects/id-288764/",
+   "author": "chakong",
+   "duration": 4.7
+  },
+  {
+   "path": "sfx/transition/dragon-studio-cinematic-flashback-transition-463199.mp3",
+   "source": "https://pixabay.com/sound-effects/id-463199/",
+   "author": "dragon-studio",
+   "duration": 2.04
+  },
+  {
+   "path": "sfx/transition/dragon-studio-epic-transition-478367.mp3",
+   "source": "https://pixabay.com/sound-effects/id-478367/",
+   "author": "dragon-studio",
+   "duration": 2.59
+  },
+  {
+   "path": "sfx/transition/kontraa-flutter-transition-fx-178670.mp3",
+   "source": "https://pixabay.com/sound-effects/id-178670/",
+   "author": "kontraa",
+   "duration": 8.05
+  },
+  {
+   "path": "sfx/transition/oxidvideos-transition-sfx-2-409073.mp3",
+   "source": "https://pixabay.com/sound-effects/id-409073/",
+   "author": "oxidvideos",
+   "duration": 1.27
+  },
+  {
+   "path": "sfx/ui/dragon-studio-mouse-click-405462.mp3",
+   "source": "https://pixabay.com/sound-effects/id-405462/",
+   "author": "dragon-studio",
+   "duration": 0.41
+  },
+  {
+   "path": "sfx/ui/freesound_community-pick-92276.mp3",
+   "source": "https://pixabay.com/sound-effects/id-92276/",
+   "author": "freesound_community",
+   "duration": 1.85
+  },
+  {
+   "path": "sfx/ui/soundreality-switch-150130.mp3",
+   "source": "https://pixabay.com/sound-effects/id-150130/",
+   "author": "soundreality",
+   "duration": 4.03
+  },
+  {
+   "path": "sfx/ui/u_uev3l0tolc-buttonon-521345.mp3",
+   "source": "https://pixabay.com/sound-effects/id-521345/",
+   "author": "u_uev3l0tolc",
+   "duration": 0.55
+  },
+  {
+   "path": "sfx/vinyl/11325622-vinyl-stop-sound-effect-241388.mp3",
+   "source": "https://pixabay.com/sound-effects/id-241388/",
+   "author": "11325622",
+   "duration": 2.38
+  }
+ ]
+}

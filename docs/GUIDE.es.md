@@ -186,7 +186,12 @@ Tus videos originales **nunca se modifican**: siempre sale un archivo nuevo.
 El editor busca música y efectos en este orden:
 1. `.pixelpop/assets/audio/` de tu proyecto (tu música, tu jingle),
 2. la carpeta que pongas en `config.json` → `audioLibraryDir`,
-3. la biblioteca que viene con el plugin.
+3. tu biblioteca personal, `~/.pixelpop/library/audio/`,
+4. la biblioteca que viene con el plugin.
+
+El plugin trae una lista de 26 audios gratuitos de Pixabay (música de café y efectos como transiciones, pops y clics). Por
+su licencia no vienen incluidos: pídele a Claude "muéstrame los audios del pack que me faltan", descárgalos de los enlaces
+que te da y dile en qué carpeta quedaron; Claude los ordena en tu biblioteca personal.
 
 Organiza por carpetas, porque los nombres de las carpetas sirven de etiquetas: `music/tranquila/`, `music/energica/`,
 `sfx/whoosh/`, `sfx/pop/`. Pide `/audio-library` para que Claude la ordene y la revise.

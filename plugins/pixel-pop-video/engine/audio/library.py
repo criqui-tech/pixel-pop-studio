@@ -8,14 +8,21 @@ Usage (run with the engine's python, or any python3 with ffmpeg on PATH):
                                                            -> JSON list of matches, best first
   library.py make-sfx "DESCRIPTION" OUT.wav                -> synthesizes a SFX with earshot (if installed)
   library.py license PATH                                  -> license line for a file (from LICENSES.md), for credits.md
+  library.py import  [DIR] [--to LIB] [--bpm]              -> copies the catalog's files found in DIR (by file name) into the
+                                                              personal library, records their license and indexes; without DIR
+                                                              it only reports which catalog files are present or missing
 
 Library folders, in priority order (first match wins on ties):
   1. <project>/.pixelpop/assets/audio          (the brand's own audio)
   2. <project>/.pixelpop/config.json -> audioLibraryDir
   3. $PIXELPOP_AUDIO
-  4. the path recorded by setup.sh in <engine>/.library (plugin or repo library/audio)
-  5. <engine>/../library/audio                 (repo checkout)
+  4. ~/.pixelpop/library/audio                 (the personal library; $PIXELPOP_HOME moves ~/.pixelpop)
+  5. the path recorded by setup.sh in <engine>/.library (plugin or repo library/audio)
+  6. <engine>/../library/audio                 (repo checkout)
 Layout: music/<tag>/<file>, sfx/<tag>/<file>. Sub-folder names and file names are the tags.
+
+catalog.json (next to LICENSES.md) lists audio that may be used but not redistributed (e.g. Pixabay): the repo ships only
+the list with each source URL; the files are downloaded by each person and placed with `import`.
 """
 import json
 import os
@@ -36,6 +43,10 @@ def arg(flag, default=None):
     return default
 
 
+def user_library():
+    return os.path.join(os.environ.get("PIXELPOP_HOME") or os.path.join(os.path.expanduser("~"), ".pixelpop"), "library", "audio")
+
+
 def libraries(project=None):
     project = os.path.abspath(project or os.getcwd())
     out = []
@@ -49,6 +60,7 @@ def libraries(project=None):
         except Exception:
             pass
     add(os.environ.get("PIXELPOP_AUDIO"))
+    add(user_library())
     rec = os.path.join(ENGINE, ".library")
     if os.path.isfile(rec):
         add(open(rec, encoding="utf8").read().strip())
@@ -173,6 +185,63 @@ def license_for(path):
     return None
 
 
+LICENSE_HEAD = ("# Audio licenses\n\n| Path (file or folder) | Source URL | License | Credit line (if CC-BY) |\n"
+                "|---|---|---|---|\n")
+
+
+def catalog_entries(project=None):
+    """Entries of every catalog.json found in the libraries (and next to this engine), first one wins per path."""
+    seen, out = set(), []
+    for lib in libraries(project) + [os.path.join(ENGINE, "..", "library", "audio")]:
+        cf = os.path.join(lib, "catalog.json")
+        if not os.path.isfile(cf):
+            continue
+        try:
+            cat = json.load(open(cf, encoding="utf8"))
+        except Exception:
+            continue
+        for f in cat.get("files", []):
+            if f.get("path") and f["path"] not in seen:
+                seen.add(f["path"])
+                out.append({**f, "license": f.get("license") or cat.get("license", ""),
+                            "credit": (f.get("credit") or cat.get("credit", "")).replace("{author}", f.get("author", ""))})
+    return out
+
+
+def import_catalog(src=None, dest=None, with_bpm=False, project=None):
+    dest = os.path.abspath(dest or user_library())
+    entries = catalog_entries(project)
+    found = {}
+    if src:
+        for root, _, names in os.walk(src):
+            for n in names:
+                if os.path.splitext(n)[1].lower() in AUDIO_EXT:
+                    found.setdefault(n, os.path.join(root, n))
+    lic = os.path.join(dest, "LICENSES.md")
+    known = open(lic, encoding="utf8").read() if os.path.isfile(lic) else ""
+    rows, imported, present, missing = [], [], [], []
+    for e in entries:
+        target = os.path.join(dest, e["path"])
+        if os.path.isfile(target):
+            present.append(e["path"])
+        elif os.path.basename(e["path"]) in found:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(found[os.path.basename(e["path"])], target)
+            imported.append(e["path"])
+        else:
+            missing.append({"path": e["path"], "source": e.get("source", "")})
+            continue
+        if f"`{e['path']}`" not in known:
+            rows.append(f"| `{e['path']}` | {e.get('source', '')} | {e['license']} | {e['credit']} |\n")
+    if rows:
+        os.makedirs(dest, exist_ok=True)
+        with open(lic, "a", encoding="utf8") as fh:
+            fh.write(("" if known else LICENSE_HEAD) + ("" if not known or known.endswith("\n") else "\n") + "".join(rows))
+    if imported:
+        index(dest, with_bpm)
+    return {"library": dest, "imported": imported, "already_there": len(present), "missing": missing}
+
+
 def make_sfx(desc, out):
     exe = shutil.which("earshot")
     venv = os.path.join(ENGINE, ".venv", "bin", "earshot")
@@ -212,6 +281,12 @@ def main():
         return make_sfx(sys.argv[2], sys.argv[3])
     elif cmd == "license":
         print(json.dumps(license_for(sys.argv[2]), ensure_ascii=False))
+    elif cmd == "import":
+        src = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else None
+        if src and not os.path.isdir(src):
+            print(f"NOT_A_FOLDER {src}")
+            return 1
+        print(json.dumps(import_catalog(src, arg("--to"), "--bpm" in sys.argv, project), indent=1, ensure_ascii=False))
     else:
         print(__doc__)
         return 1

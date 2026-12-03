@@ -68,4 +68,6 @@ Sound effects in `engine/public/sfx/` and textures in `engine/public/textures/` 
   Optional runtime dependency (installed with pip), not vendored. Sound timing and level rules in
   `plugins/pixel-pop-studio/knowledge/motion-graphics.md` are adapted from its documentation.
 - **uisfx** sounds (if included) — CC0. https://github.com/romainsimon/uisfx
+- **Pixabay** music and sound effects — not vendored. `library/audio/catalog.json` only lists files and their source pages;
+  the Pixabay Content License (https://pixabay.com/service/license-summary/) does not allow redistributing the files.
 - **real-sfx** (Clipwing) — not vendored (the repository has no license file); referenced as a method only.

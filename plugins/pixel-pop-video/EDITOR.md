@@ -197,9 +197,10 @@ Each clip's `transition` goes into the next clip. ffmpeg transitions: `crossfade
 Handles and contact data come from `.pixelpop/config.json`; CTAs follow the studio's CTA rules (one per piece).
 
 ## Audio library (music and SFX)
-- `PY ENGINE/audio/library.py where | index [--bpm] | search music|sfx "<words>" [--min s] [--max s] [--bpm n] | license <file> | make-sfx "<description>" out.wav`
-- Search order: brand audio (`.pixelpop/assets/audio`) → `config.json audioLibraryDir` → `$PIXELPOP_AUDIO` → the library recorded by `setup.sh` (`ENGINE/.library`: the plugin's or repo's `library/audio`). Folders are tags (`music/calm`, `sfx/whoosh`).
+- `PY ENGINE/audio/library.py where | index [--bpm] | search music|sfx "<words>" [--min s] [--max s] [--bpm n] | license <file> | make-sfx "<description>" out.wav | import [<download folder>]`
+- Search order: brand audio (`.pixelpop/assets/audio`) → `config.json audioLibraryDir` → `$PIXELPOP_AUDIO` → the personal library `~/.pixelpop/library/audio` → the library recorded by `setup.sh` (`ENGINE/.library`: the plugin's or repo's `library/audio`). Folders are tags (`music/calm`, `sfx/whoosh`).
 - Use found files directly: `{"effect": "music", "music_file": "<path>"}` and in `sfx` sounds `{"file": "<path>", "at": 3.2}` (built-in `type`s still work).
+- `import` files downloads listed in the library's `catalog.json` (Pixabay starter pack: usable in videos, not redistributable, so each person downloads them) into the personal library and reports the missing ones with their source page.
 - No match → `make-sfx` with earshot (optional install: `setup.sh --with-earshot`, ~350 MB, ask first) → built-in sounds.
 - Sound timing: hits start ~80 ms before the picture change; whooshes peak on the fastest frame; 4–8 SFX per 30 s; music ducks under the voice; final mix −14 LUFS / −1 dBTP (automatic).
 - Write `credits.md` in the piece folder with `license` output for every third-party file. NC/ND/SA licenses are not allowed.
