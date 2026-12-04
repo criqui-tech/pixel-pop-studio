@@ -309,7 +309,8 @@ en Claude:
 
 ## 14. Todos los comandos
 
-La lista completa está en el [README](../README.md). Los más usados:
+La [referencia de comandos](COMMANDS.es.md) explica los 124, uno por uno: qué hace, cuándo usarlo, cómo pedirlo y ejemplos
+de prompts para copiar. Los más usados:
 
 - **Planificación:** `/research`, `/trends`, `/ideas`, `/content-plan`, `/event-coverage`, `/stories`
 - **Diagnóstico y ventas:** `/audit`, `/media-kit`, `/ad-angles`

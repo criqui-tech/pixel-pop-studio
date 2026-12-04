@@ -10,6 +10,9 @@ contenido sale en **español** por defecto (cada marca puede elegir otro idioma)
 
 > **¿No eres técnico?** Lee la [guía paso a paso en español](docs/GUIDE.es.md): está escrita sin jerga, con recetas para
 > cada tipo de pieza.
+>
+> **¿Buscas un comando?** La [referencia de comandos](docs/COMMANDS.es.md) documenta los 124, uno por uno: qué hace, cuándo
+> usarlo, cómo pedirlo y ejemplos de prompts.
 
 ## Índice
 
@@ -269,6 +272,9 @@ Consejos:
 ---
 
 ## 7. Todos los comandos
+
+Esta sección es el resumen. La **[referencia completa de comandos](docs/COMMANDS.es.md)** explica cada uno con qué hace,
+cuándo usarlo, cómo pedirlo y ejemplos de prompts listos para copiar.
 
 ### 7.1 `pixel-pop-studio` (estrategia, copy e imágenes)
 
@@ -665,6 +671,7 @@ plugins/pixel-pop-video/             EDITOR.md · skills/ · engine/ y library/ 
 plugins/pixel-pop-type/              TYPE.md · skills/ · engine/ (copia sincronizada) · setup.sh
 library/audio/{music,sfx}/           biblioteca de audio (Git LFS) + LICENSES.md + catalog.json (pack de Pixabay, solo enlaces)
 docs/GUIDE.es.md                     guía para personas no técnicas
+docs/COMMANDS.es.md                  referencia de los 124 comandos, con ejemplos de prompts
 scripts/                             validate.mjs · sync-engine.sh · build-web-zips.sh
 .github/workflows/validate.yml       CI
 ```
