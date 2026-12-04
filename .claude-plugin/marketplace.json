@@ -11,8 +11,8 @@
     {
       "name": "pixel-pop-studio",
       "source": "./plugins/pixel-pop-studio",
-      "description": "Content strategy and production: research, content plans, hooks, storytelling, CTAs, copy, video scripts, image pieces (posts, carousels, banners, flyers, thumbnails) and QA review.",
-      "version": "0.2.0",
+      "description": "Content strategy and production: content planning with web research agents (trends, competitors, audience, calendar), idea bank, event production playbook, content plans, account audits, ad angles, hooks, storytelling, CTAs, copy, video scripts, image pieces (posts, carousels, banners, flyers, thumbnails) and QA review.",
+      "version": "0.3.0",
       "license": "Apache-2.0",
       "keywords": [
         "content",
@@ -29,7 +29,7 @@
       "name": "pixel-pop-video",
       "source": "./plugins/pixel-pop-video",
       "description": "Professional video editor driven by plain language: effects, transitions, motion graphics, lower thirds, social banners, B-roll, music and SFX, plus AI-generated clips. Edits recorded footage, generated video or both.",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "license": "Apache-2.0",
       "keywords": [
         "video",

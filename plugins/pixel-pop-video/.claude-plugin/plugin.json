@@ -1,6 +1,6 @@
 {
   "name": "pixel-pop-video",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Professional video editor that Claude runs for you: 60+ effects, multi-clip timelines, transitions, lower thirds, social banners, B-roll, a royalty-free audio library and AI clips; for Reels, TikTok and YouTube (zooms, color looks, transitions, slow motion, motion graphics, AI cutout and tracking, stabilization, beat zoom, parallax 3D and business graphics), styled from your brand's design system. Vertical, horizontal, square or 4:5. Engine forked from efectos-converzzo (MIT).",
   "author": {
     "name": "criqui-tech",
