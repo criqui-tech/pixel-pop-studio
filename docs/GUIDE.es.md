@@ -312,6 +312,7 @@ en Claude:
 La lista completa está en el [README](../README.md). Los más usados:
 
 - **Planificación:** `/research`, `/trends`, `/ideas`, `/content-plan`, `/event-coverage`, `/stories`
+- **Diagnóstico y ventas:** `/audit`, `/media-kit`, `/ad-angles`
 - **Estrategia y textos:** `/studio`, `/brand`, `/hook`, `/story`, `/cta`, `/copy`, `/script`, `/review`
 - **Imágenes:** `/post`, `/carousel`, `/banner`, `/flyer`, `/thumbnail`, `/story-frame`, `/generate`
 - **Video:** `/video`, `/video-edit`, `/video-generate`, `/video-assemble`, `/cut-silences`, `/zoom-in`, `/transition`, `/music`,

@@ -37,5 +37,20 @@ Always **ask the user which format and size** before producing a piece, offering
 
 ## Durations (guidance)
 - Hook-first shorts: 7–15 s for reach, 20–45 s for value, 60–90 s for stories/tutorials.
-- Carousels: 5–10 slides is the sweet spot.
+- Carousels: 5–10 slides is the sweet spot; **educational carousels ≤7 slides** (people drop off after that).
 - Long-form YouTube: chapters every 1–3 min; pattern interrupt every 3–5 s in the first 30 s.
+
+## Algorithms (what each platform rewards)
+Figures are **approximate, according to Converzzo (2026)**; use them as targets, never as promises to the person. Re-check with `trend-scout` when in doubt.
+
+| Platform | What it rewards most | Targets / notes |
+|---|---|---|
+| **TikTok** | retention and watch-through | aim for **≥70% average retention** and **≤50% drop in the first 3 s**; search matters — say and write the **keywords** people search ("decoración de boda en Medellín"), hashtags are secondary; ads must be video |
+| **Instagram** | **shares > saves > DMs** (sends) > comments > likes | reels reach non-followers, carousels build saves and loyalty, stories convert; keywords in the caption and on-screen text beat long hashtag lists |
+| **YouTube** | click-through (thumbnail + title) × watch time | Shorts for discovery, long video for depth and search |
+| **LinkedIn** | dwell time, comments from relevant people | document carousels, founder/opinion posts |
+
+- **Engagement rate benchmarks** (approximate): TikTok ~4.86%, Instagram ~1.16%. Compare an account against its own history first.
+- **Cross-posting**: ~80% of a piece can be reused across TikTok, Reels and Shorts — adapt the first seconds, the on-screen text, the caption and the native features; remove other platforms' watermarks.
+- **Where links work**: link in bio, story link sticker, DM automation (keyword CTA), YouTube description/pinned comment; links in TikTok/IG captions are not clickable.
+- **Dated note (until ~2026-12)**: Instagram is testing paid tiers (IG Plus / Meta Verified perks) — don't build a plan on them; verify the current state before mentioning them.

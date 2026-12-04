@@ -8,7 +8,7 @@ Never "dale like, guarda y comenta". One clear action per piece converts far bet
 |---|---|---|
 | Multi-part series | Like | "Dale like y subo la parte 2" |
 | Debate, opinion, polarizing take | Comment (soft) | "Te leo en comentarios" — a strong opinion gets comments without asking |
-| Lead capture via keyword (ManyChat etc.) | Comment keyword | "Comenta GUÍA y te la envío" — **max 2–4 times per month**, it wears out |
+| Lead capture via keyword (ManyChat etc.) | Comment keyword | "Comenta GUÍA y te la envío" — **recommended 1–2 per month, max 4**, it wears out (plan it in `/content-plan`) |
 | Useful / reference content (tips, lists, tutorials) | Save | "Guárdalo para tu próximo viaje", "Muéstraselo a tu manicurista" |
 | Identity, humor, memes, motivation | Share | "Envíaselo a tu amigo que siempre llega tarde" |
 | Growth | Follow (no-commitment invite) | "En el perfil hay más tutoriales así" — **never** "sígueme para más" |

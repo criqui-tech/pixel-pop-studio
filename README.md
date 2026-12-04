@@ -296,6 +296,9 @@ Consejos:
 | `/story-frame` | Historia de Instagram/Facebook o portada de Reel 1080×1920 |
 | `/generate` | Generar una imagen o un clip con IA directamente (con estimación de costo) |
 | `/review` | Revisión de calidad con puntaje y correcciones |
+| `/audit` | Auditoría de cuenta en 10 puntos con veredicto (tu cuenta, un competidor o un influencer antes de colaborar) |
+| `/media-kit` | Media kit / tarifario con estadísticas reales, servicios, tarifas y derechos de uso |
+| `/ad-angles` | Ángulos, hooks, guiones y matriz de variantes para anuncios de Meta y TikTok |
 
 Tamaños disponibles (`node plugins/pixel-pop-studio/compose/render.mjs --presets`):
 
