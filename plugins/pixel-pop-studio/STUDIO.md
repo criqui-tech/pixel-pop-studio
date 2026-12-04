@@ -10,7 +10,10 @@ Every command of this plugin follows this guide. The person is usually **not tec
 - Outputs go to `PROJECT/content/` (create folders as needed):
   ```
   content/research/YYYY-MM-DD-topic.md
+  content/trends/YYYY-MM-DD.md
+  content/ideas.md                      ← idea bank (backlog that feeds every plan)
   content/plans/YYYY-MM-plan.md
+  content/events/YYYY-MM-DD-slug.md     ← event coverage (capture plan + content pack)
   content/pieces/YYYY-MM-DD-slug/{brief.md, copy.md, script.md, prompts.json, timeline.json, credits.md, assets/, renders/}
   ```
 - On claude.ai (web, no file system): skip files, deliver everything in the chat, and ask the person to paste their brand profile, voice and design system at the start of the conversation.
@@ -26,10 +29,21 @@ Every command of this plugin follows this guide. The person is usually **not tec
 
 ## 2. The production pipeline
 ```
-research → plan → brief → hook → story/script → CTA → copy → (image | video) → review → deliver
+(trends · research · ideas) → plan → brief → hook → story/script → CTA → copy → (image | video) → review → deliver
 ```
 Each command can run alone, but when a previous artifact exists (e.g. `brief.md`), read it and build on it instead of asking again.
 `/studio` runs the whole pipeline with an approval gate between phases.
+
+## 2b. Research agents (planning is the heart of this plugin)
+The plugin ships four research agents in `PLUGIN/agents/`: `trend-scout`, `competitor-analyst`, `audience-listener`, `calendar-scout`
+(in Claude Code they appear as `pixel-pop-studio:<name>`).
+- **Launch them in parallel** (all in one message) with a brief that includes: today's date, sector + subsector (from `brand.md`), country/city, platforms, pillars, offer, period, content language, and any competitors or ideas the person gave.
+- Each returns a sourced summary. Merge them, remove duplicates, keep the sources and dates, and **never present a trend, date or figure without a source**.
+- If agents are not available (claude.ai web, or the tool is missing), do the same research yourself with web search, step by step, in the same order.
+- If web search is not available at all, say so in one line and plan from `knowledge/sectors.md`, the idea bank and what the person tells you, marking trends as "por validar".
+
+## 2c. Sector
+`brand.md → Sector` picks the playbook in `KNOWLEDGE/sectors.md`. **Event production (`produccion-eventos`) is the main sector of this plugin's users**: read its full section whenever the brand is in it.
 
 ## 3. Approval gates
 - Show a compact plan/table before any expensive or irreversible step (generating with a paid provider, rendering video, overwriting files) and wait for an explicit OK ("dale", "ok", "sí").
@@ -44,7 +58,9 @@ Each command can run alone, but when a previous artifact exists (e.g. `brief.md`
 | Any CTA | `ctas.md` |
 | Any written copy | `copywriting.md` |
 | Video planning, motion, transitions, sound | `motion-graphics.md` |
-| Sizes, safe zones, durations | `platform-specs.md` |
+| Sizes, safe zones, durations, what each algorithm rewards | `platform-specs.md` |
+| Sector playbooks (event production first) | `sectors.md` |
+| Content types → goals (reach/community/authority/sales), mixes | `content-types.md` |
 | Before generating or choosing assets/audio | `copyright.md` |
 
 ## 5. Format and size (visual pieces)

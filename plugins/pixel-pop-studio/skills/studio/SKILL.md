@@ -13,9 +13,14 @@ The general command: turns an idea, a goal or a whole month into finished pieces
 
 ## Flow
 1. **Understand the ask** in one exchange: goal (reach / trust / sales), platform(s), piece type(s), deadline, any real data (prices, dates, links). Ask only what is missing, in one message with options.
-2. **Route**:
-   - Many pieces or "a month of content" → `/research` (if no recent research in `content/research/`) → `/content-plan`.
-   - One piece → write `brief.md` (goal, audience pain from `brand.md`, angle, format, CTA type) and continue.
+2. **Route** (planning first — it is the heart of the plugin):
+   - "Planifica mi mes / semana", many pieces, a strategy → `/research` (four agents in parallel, if no recent research) + `/ideas` (the person's ideas and the backlog) → `/content-plan`.
+   - "¿Qué publico esta semana?", "¿qué está de moda?" → `/trends`.
+   - "Tengo una idea", "anota esto" → `/ideas`.
+   - An upcoming event (wedding, corporate, concert…) → `/event-coverage` (capture plan + before/during/after pack) → `/content-plan`.
+   - Stories for today → `/stories`.
+   - Ads creatives → `/ad-angles`. Account health or an influencer/vendor check → `/audit`. Personal brand or collaborations → `/brand` (personal-brand mode) and `/media-kit`.
+   - One piece → write `brief.md` (goal, content type, audience pain from `brand.md`, angle, format, CTA type) and continue.
 3. **Hook** → `/hook` rules. Get approval on the hook (it decides the piece).
 4. **Body**: video → `/script`; image/carousel → `/story` (carousel narrative) + `/copy`.
 5. **CTA** → `/cta` (exactly one).

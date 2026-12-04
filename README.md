@@ -98,7 +98,8 @@ Todas las piezas siguen el mismo camino, con tu aprobación entre fases:
 
 ```mermaid
 flowchart LR
-  A["Idea"] --> R["/research<br/>(opcional)"] --> PL["/content-plan<br/>brief"]
+  A["Ideas<br/>/ideas"] --> PL["/content-plan<br/>calendario"]
+  T["/trends · /research<br/>(agentes web)"] --> PL
   PL --> H["/hook · /story<br/>/cta · /copy"]
   H --> SC["/script<br/>(videos)"]
   H --> IMG["/post · /carousel<br/>/banner …"]
@@ -107,6 +108,10 @@ flowchart LR
   VID --> REV
   REV --> OK["Pieza lista<br/>en renders/"]
 ```
+
+La planificación es el corazón: `/research` y `/trends` lanzan **4 agentes en paralelo** que buscan en internet (tendencias,
+competidores, lo que pregunta tu audiencia y fechas del calendario), `/ideas` guarda y puntúa tus ideas en un banco, y
+`/content-plan` junta todo con el playbook de tu sector (producción de eventos primero) para armar el calendario.
 
 `/studio` hace todo este recorrido por ti: te pregunta lo justo, te muestra cada fase y espera tu "sí" antes de seguir.
 
@@ -171,8 +176,8 @@ flowchart LR
 
 ### 4.3 claude.ai (navegador): solo estrategia y copy
 
-En el navegador no se pueden instalar herramientas, así que solo funcionan las skills de estrategia y textos (research,
-content-plan, hook, story, cta, copy, script, review).
+En el navegador no se pueden instalar herramientas, así que solo funcionan las skills de estrategia y textos (research, trends, ideas,
+content-plan, stories, event-coverage, hook, story, cta, copy, script, review; los agentes corren en secuencia).
 
 1. Genera los `.zip` en un computador con el repo:
    ```bash
@@ -241,7 +246,11 @@ elige el comando.
 
 | Quiero… | Escribe | Qué pasa |
 |---|---|---|
-| Ideas para el mes | `/content-plan` "4 semanas, Instagram y TikTok" | Calendario por pilares con brief, hook, CTA, formato y prompts de imagen por pieza → `content/plans/` |
+| Planear el mes | `/content-plan` "diciembre, Instagram y TikTok" | Usa la investigación, las tendencias y tu banco de ideas; mezcla alcance/comunidad/autoridad/venta, series recurrentes, días de grabación por lotes y reciclaje → `content/plans/` |
+| ¿Qué publico esta semana? | `/trends` | Tendencias aprovechables con fuentes, fecha límite y adaptación a tu marca → `content/trends/` |
+| Guardar ideas sueltas | `/ideas` "hacer un timelapse del montaje de la boda del sábado" | Las desarrolla en ángulos, les da puntaje y las guarda en `content/ideas.md` |
+| Cubrir un evento | `/event-coverage` "boda el 14 de febrero en Cartagena" | Plan de captura para el día + paquete de contenido antes / durante / después → `content/events/` |
+| Historias del día | `/stories` "5 historias para vender fechas de enero" | Secuencia hook → interacción → prueba → oferta, lámina por lámina |
 | Un post o carrusel | `/carousel` "5 láminas sobre …" | Te pregunta el tamaño, escribe el copy con tu voz, arma las láminas con tu diseño y te las muestra en PNG |
 | Un banner de perfil | `/banner` "LinkedIn personal" | Usa las medidas exactas y la zona segura (la foto de perfil tapa una esquina) |
 | Editar un video grabado | `/video-edit` + tu video | Limpia la voz, corta silencios, propone efectos, subtítulos, música y SFX; tabla del plan → fotos de control → render |
@@ -268,8 +277,12 @@ Consejos:
 | `/studio` | De la idea a la pieza lista, fase por fase, con aprobación entre fases |
 | `/studio-setup` | Instalación, API key, prueba corta y diagnóstico |
 | `/brand` | Crea o actualiza el perfil de marca, la voz y el sistema de diseño del proyecto |
-| `/research` | Tendencias, competidores, preguntas de la audiencia y ángulos (búsqueda web) |
-| `/content-plan` | Calendario con brief, hook, CTA, formato y prompts de imagen por pieza |
+| `/research` | Investigación con 4 agentes en paralelo: tendencias, competidores, audiencia y calendario del sector |
+| `/trends` | Radar semanal: tendencias aprovechables ya, con fecha límite y adaptación a tu marca |
+| `/ideas` | Banco de ideas: captura, desarrolla en ángulos, puntúa y "exprime" una idea en 5–10 piezas |
+| `/content-plan` | El corazón: calendario y plan de producción con objetivos, series, días de grabación, reciclaje y prompts |
+| `/event-coverage` | Plan de captura y paquete de contenido antes / durante / después de un evento |
+| `/stories` | Secuencias de historias que venden, según cuántas subes |
 | `/hook` | 5 hooks (verbal, texto, visual, audio) + zona de enganche, conectados a los dolores de tu audiencia |
 | `/story` | Estructura narrativa con "pero / por lo tanto" |
 | `/cta` | La CTA correcta según el objetivo y dónde ponerla |
@@ -455,7 +468,10 @@ Tamaños disponibles (`node plugins/pixel-pop-studio/compose/render.mjs --preset
 Mi marca/
 ├── .pixelpop/                 ← tu marca
 └── content/
+    ├── ideas.md               ← banco de ideas
     ├── research/              ← investigaciones
+    ├── trends/                ← radares de tendencias
+    ├── events/                ← planes de cobertura de eventos
     ├── plans/                 ← calendarios de contenido
     └── pieces/
         └── 2026-12-04-errores-primer-carro/

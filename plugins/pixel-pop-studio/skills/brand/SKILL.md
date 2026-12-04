@@ -21,7 +21,8 @@ Copy found logo and font files into `.pixelpop/assets/` and reference them.
 
 ## 2. Interview only for gaps
 Ask in **at most 3 short rounds**, with options where possible:
-1. Business, offer and **real** prices, audience, platforms and handles, content language (default Spanish).
+1. Business, **sector and subsector** (offer `produccion-eventos` first; see `knowledge/sectors.md` for the list), offer and **real** prices, audience, city/country and where they operate, platforms and handles, content language (default Spanish).
+   - If the sector is **event production**: event types they produce, typical event size, cities, whether they can show clients/guests/venues (and if contracts require approval), vendors they work with, how they want to handle prices (show ranges / "cotiza" only), and their booking season.
 2. The **10 pains/needs** of the audience (offer a draft list for them to edit), pillars, proof they can use.
 3. Voice: 3–5 adjectives, "we are / we are not", tú/usted, emojis, banned words; ask for 3 real examples of posts they like.
 
@@ -29,6 +30,15 @@ Ask in **at most 3 short rounds**, with options where possible:
 - Fill `brand.md`, `voice.md`, `design-system.md`, `config.json` (keep the template structure; hex colors; font file names).
 - Show a one-screen summary (palette swatches as hex list, fonts, voice adjectives, pillars) and ask for corrections.
 - Suggest adding `.pixelpop/` to the project's git (it is safe; it contains no secrets).
+
+## Personal-brand mode
+When the brand is a person (creator, consultant, the founder as the face, an event planner known by name), also fill the **Personal brand** section of `brand.md`:
+- The test: **promise** (what you always deliver), **proof** (results/reputation you can show), **audience** (who you attract), **referral** (why people recommend you when you're not there). A personal brand is not followers, a logo or "talking about yourself".
+- Positioning: where, for whom, which niche, what problem you solve, what makes you different; values; one-line story.
+- Pillars: authority, trust, connection.
+- Profile mix (from `content-types.md`): influencer/creator, service provider, product business (the owner appears at launches/anniversaries/openings, not necessarily daily), and 3–5 recurring faces (UGC, team, founder) — not 20.
+- A **90-day plan**: days 1–30 define and test the brand; 31–60 ~50% reach content; 61–90 balance authority and sales.
+Offer `/media-kit` if they do collaborations.
 
 ## Update mode
 If `.pixelpop/` exists, change only what the person asks and show a diff-style summary of what changed.

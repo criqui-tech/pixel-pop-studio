@@ -34,6 +34,7 @@ const frontmatter = (text) => {
 
 const market = readJson(path.join(ROOT, ".claude-plugin/marketplace.json"));
 const seen = new Map(); // skill name -> plugin
+let agents = 0;
 if (market) {
   if (!market.name) err("marketplace.json: missing name");
   if (!Array.isArray(market.plugins) || !market.plugins.length) err("marketplace.json: no plugins");
@@ -46,6 +47,20 @@ if (market) {
     if (manifest.version !== p.version) err(`plugin ${p.name}: version mismatch marketplace ${p.version} vs plugin.json ${manifest.version}`);
     const vfile = path.join(dir, "VERSION");
     if (fs.existsSync(vfile) && fs.readFileSync(vfile, "utf8").trim() !== manifest.version) err(`plugin ${p.name}: VERSION file differs from plugin.json`);
+
+    // plugin agents: agents/<name>.md with name + description frontmatter
+    const agentsDir = path.join(dir, "agents");
+    if (fs.existsSync(agentsDir)) {
+      for (const a of fs.readdirSync(agentsDir).filter((x) => x.endsWith(".md"))) {
+        const file = path.join(agentsDir, a), rel = path.relative(ROOT, file);
+        const fm = frontmatter(fs.readFileSync(file, "utf8"));
+        if (!fm) { err(`${rel}: missing frontmatter`); continue; }
+        if (fm._yamlError) err(`${rel}: frontmatter YAML: ${fm._yamlError}`);
+        if (fm.name !== a.replace(/\.md$/, "")) err(`${rel}: name "${fm.name}" must equal file name`);
+        if (!fm.description || fm.description.length < 40) err(`${rel}: description too short`);
+        agents++;
+      }
+    }
 
     const skillsDir = path.join(dir, "skills");
     if (!fs.existsSync(skillsDir)) { warn.push(`plugin ${p.name}: no skills yet`); continue; }
@@ -76,4 +91,4 @@ if (market) {
 
 for (const w of warn) console.log(`warn: ${w}`);
 if (errors.length) { for (const e of errors) console.error(`error: ${e}`); process.exit(1); }
-console.log(`ok: ${seen.size} skills across ${market?.plugins?.length ?? 0} plugins`);
+console.log(`ok: ${seen.size} skills and ${agents} agents across ${market?.plugins?.length ?? 0} plugins`);

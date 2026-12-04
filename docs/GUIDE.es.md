@@ -85,11 +85,27 @@ que quieres lograr. Claude avanza por fases y **te pide tu visto bueno entre una
 
 ### Recetas
 
-**Un mes de contenido**
-> `/studio` quiero el contenido de diciembre para Instagram y TikTok, 3 publicaciones por semana
+**Planear el contenido (lo más importante)**
+> `/studio` planea mi mes de enero para Instagram y TikTok, 3 reels y 2 carruseles por semana
 
-Claude investiga (`/research`), arma el calendario (`/content-plan`) con gancho, formato, llamado a la acción y la idea de
-imagen de cada pieza. Después puedes producir cada pieza desde el plan.
+1. **Investigar.** `/research` lanza 4 agentes que buscan en internet al mismo tiempo: tendencias de tu sector, lo que hacen
+   tus competidores, lo que pregunta tu audiencia y las fechas importantes del período. Todo con fuentes.
+2. **Tus ideas.** Lo que se te ocurra, díselo a `/ideas` cuando quieras ("grabar al equipo montando a las 4 a.m."). Las
+   convierte en ángulos con puntaje y las guarda en `content/ideas.md`.
+3. **El plan.** `/content-plan` junta la investigación, tus ideas y el playbook de tu sector. Te entrega el calendario con
+   el objetivo de cada pieza (alcance, comunidad, autoridad o venta), 2–3 series fijas, los días de grabación agrupados
+   y qué piezas salen de cada video grande. Espera tu aprobación antes de crear las piezas.
+4. **Cada semana.** `/trends` te dice qué tendencias aprovechar ya y hasta cuándo.
+
+**Ejemplo de punta a punta: una productora de eventos**
+> `/brand` → sector "producción de eventos", subsector bodas y corporativos, Medellín.
+> `/trends` → "lo que está pegando esta semana en decoración y bodas", con fecha límite.
+> `/event-coverage` boda del 14 de febrero → lista de tomas para el día (timelapse del montaje, momentos clave, testimonio,
+> historias en vivo con permiso) y el paquete de piezas antes, durante y después (recap a las 24–72 h, aftermovie,
+> carrusel de detalles, colaboración con proveedores).
+> `/content-plan` febrero → el calendario incluye la boda, las series "Detrás del montaje" y "Pregúntale al productor",
+> contenido para la temporada de eventos corporativos y una venta suave ("agenda tu fecha").
+> `/stories` → la secuencia de historias del día del evento.
 
 **Un carrusel**
 > `/carousel` los 3 errores al comprar tu primer carro
@@ -148,7 +164,10 @@ Todo queda en la carpeta de tu proyecto:
 Mi marca/
 ├── .pixelpop/            ← tu marca (ver sección 7)
 └── content/
+    ├── ideas.md          ← banco de ideas
     ├── research/         ← investigaciones
+    ├── trends/           ← tendencias de la semana
+    ├── events/           ← coberturas de eventos
     ├── plans/            ← calendarios de contenido
     └── pieces/
         └── 2026-12-04-errores-primer-carro/
@@ -292,7 +311,8 @@ en Claude:
 
 La lista completa está en el [README](../README.md). Los más usados:
 
-- **Estrategia y textos:** `/studio`, `/brand`, `/research`, `/content-plan`, `/hook`, `/story`, `/cta`, `/copy`, `/script`, `/review`
+- **Planificación:** `/research`, `/trends`, `/ideas`, `/content-plan`, `/event-coverage`, `/stories`
+- **Estrategia y textos:** `/studio`, `/brand`, `/hook`, `/story`, `/cta`, `/copy`, `/script`, `/review`
 - **Imágenes:** `/post`, `/carousel`, `/banner`, `/flyer`, `/thumbnail`, `/story-frame`, `/generate`
 - **Video:** `/video`, `/video-edit`, `/video-generate`, `/video-assemble`, `/cut-silences`, `/zoom-in`, `/transition`, `/music`,
   `/sfx`, `/lower-third`, `/end-screen` y más de 50 efectos (pídele a Claude "muéstrame los efectos")
