@@ -212,6 +212,15 @@ Handles and contact data come from `.pixelpop/config.json`; CTAs follow the stud
 - **Transcription**: faster-whisper by default; if its models can't be downloaded, NVIDIA Parakeet v3 via sherpa-onnx (`WARN_ASR_PARAKEET`). Force it with `PIXELPOP_ASR=parakeet`.
 - **SAM 2.1**: if PyTorch/Transformers couldn't install (`WARN_SAM_UNAVAILABLE`), object cutouts use U2-Net/IS-Net, tracking uses optical flow, and `parallax-3d` is unavailable — tell the person in one line if they ask for those.
 
+## Retention rules (short vertical video)
+Approximate rules from Converzzo (2026); they decide whether people keep watching.
+- **Visual change every ≤3 s**: a cut, punch-in/out, B-roll, graphic, angle or text change. The alternating zoom of `cut-silences` counts. Before rendering, list the gaps in `plan.json` (+ the cuts) longer than 3 s and fill them with a punch-in (`zoom-in`), a `keyword`, B-roll or an angle change.
+- **No dead start**: the first frame already moves and speaks; `cut-silences` trims the leading silence — never add an intro, logo sting or fade-in before the hook.
+- **Progressive stimulus, not overload**: build up energy toward the payoff; max ~1 graphic entering per second and never more than 2 graphics on screen besides captions. "3–6 effects per 30 s" refers to graphic effects; cuts and punch-ins come on top.
+- **Cuts and zooms before flashy transitions**: one transition family per video, used on purpose.
+- **No outdated styles**: no WordArt-like text, default glows, emoji rain, cheesy star wipes; keep saturation natural (looks at moderate intensity; skin must look real).
+- **Organic or produced, not half-way**: either raw and native (phone look, natural sound) or fully designed; a half-produced edit reads as low quality.
+
 ## Combination rules
 - Typical full edit: `clean-voice` + `cut-silences` over the whole video, then the point effects (zooms, graphics) on top. All times are in the ORIGINAL video's timeline.
 - Time effects (`slow-mo`, `speed-up`, `speed-ramp`, `freeze`, `rewind`): all plan times are in the ORIGINAL video's time (the transcript's); the engine remaps them. They can't overlap each other. Control stills (`--still`) are also requested in original time. To see a `freeze`, ask for the still at its `from`; for rewind or slow motion, in the middle of its range.
@@ -226,4 +235,4 @@ Handles and contact data come from `.pixelpop/config.json`; CTAs follow the stud
 - `reframe` usually covers the whole video (`from` 0, `to` = duration).
 - Never invent business data (prices, WhatsApp numbers, URLs, addresses, hours, features, testimonials): only what the person says or writes, or what `.pixelpop/brand.md` / `config.json` contain.
 - Graphics never cover the face. If two graphics coincide, leave at least 0.5 s between them or put them on different sides.
-- Less is more: in a 30 s video, 3 to 6 well-placed effects work better than 15.
+- Less is more: in a 30 s video, 3 to 6 well-placed graphic effects work better than 15 — while still keeping a visual change every ≤3 s with cuts and punch-ins (see "Retention rules").

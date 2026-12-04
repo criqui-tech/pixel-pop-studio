@@ -21,6 +21,12 @@ code-driven graphics, captions and transitions on top.
 - One continuous design language: e.g. "one container never cuts; every state is the same element changing size, radius and fill while content swaps behind a short blur".
 - Ease, don't lerp: use springs or ease-in-out; no linear motion except for tickers/progress.
 
+## Retention (short vertical video)
+- Visual change every **≤3 s** in shorts (cut, punch-in, B-roll, graphic, angle); no dead start, no intro before the hook.
+- Progressive stimulus: energy builds toward the payoff; cap ~1 graphic entering per second, ≤2 graphics on screen besides captions.
+- Cuts and zooms before flashy transitions; no outdated styles (WordArt text, default glows, emoji rain); natural saturation.
+- Organic or produced — not half-way.
+
 ## Transitions — pick by energy
 | Energy | Transitions |
 |---|---|

@@ -39,6 +39,13 @@ Applies to video scripts, carousels (slide-to-slide narrative) and long captions
 | List with escalation | N items, each stronger than the last, best at the end | tips, tools |
 | Open loop | promise, context, delay with value, payoff at the end | curiosity hooks |
 
+## Short-video structure (15–60 s)
+1. **Hook (0–3 s)** — visual + text + verbal (see `hooks.md`).
+2. **Connector (to ~second 10)** — the engagement zone: why it matters to the viewer, and an **open loop** ("y lo tercero es lo que más dinero ahorra").
+3. **Three blocks** — each one idea, short; keep **2 loops open** across them and close each loop later than expected (the main one only at the end).
+4. **CTA** — one, matched to the goal; then loop back to the start when it fits.
+Retention check: something changes on screen every ≤3 s.
+
 ## Carousel narrative
 - Slide 1 = hook (cover). Slide 2 = engagement zone (proof/contrast). Middle = one idea per slide, each ending in a reason to swipe ("pero…", "y aquí viene lo bueno"). Penultimate = payoff/last hook. Last = single CTA.
 

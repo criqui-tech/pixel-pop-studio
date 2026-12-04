@@ -18,6 +18,8 @@ description: Quality review of a content piece (script, copy, image or rendered 
 - **Brand**: only design-system colors and fonts, logo rules, contrast ≥ 4.5:1.
 - **Platform**: exact size, safe zones, duration, captions readable muted.
 - **Copyright & honesty**: `copyright.md` checklist; no invented data; audio licensed and credited.
+- **Retention** (video): for shorts, read `plan.json` (and the cut list from `cut-silences` if any) and list every gap >3 s without a visual change — propose a concrete punch-in, `keyword`, B-roll or angle change for each; flag a dead start (silence, intro or logo before the hook), graphic overload (>1 entering per second or >2 on screen), outdated styles or over-saturation.
+- **Plan mix** (if reviewing a `content/plans/` file): the checks in `content-types.md` (no goal <10%, sales ≤30% except launches, ≥1 series, trend pieces with publish-by dates).
 - **Video extras** (if rendered): look at control stills (extract with ffmpeg every ~2 s): faces not covered, text inside safe zones, no graphic overlaps, loudness ≈ −14 LUFS (`ffmpeg -i f -af ebur128 -f null -`).
 
 ## Output

@@ -18,7 +18,8 @@ Platform and format (vertical / horizontal / square), target duration, who appea
 3. **Shot list** table: `# · time · spoken line · source (REC = recorded / GEN = AI-generated / MG = motion graphic / BROLL) · visual description · on-screen text · effect/transition · SFX · music`.
    - GEN shots: write the generation prompt (subject, action, camera move, lighting, palette from design-system, duration ≤ provider max), passing `copyright.md`.
    - REC shots: filming notes (framing, headroom for captions, action for the visual hook).
-   - Change something on screen every 3–5 s; first 3 s = triple hook.
+   - Short videos follow the short-video structure in `storytelling.md` (hook → connector with an open loop by ~10 s → 3 blocks keeping 2 loops open → one CTA).
+   - Change something on screen every **≤3 s** in shorts (3–5 s in long-form); first 3 s = triple hook; no intro before the hook.
 4. **Production path**: all REC → `/video-edit`; all GEN/MG → `/video-generate`; mix → `/video-assemble`. State it.
 5. **Music & SFX plan**: mood/BPM for the bed, 4–8 SFX cues for 30 s, where the drop lands.
 6. **Caption** for the post (via `copywriting.md`) and filename suggestions.

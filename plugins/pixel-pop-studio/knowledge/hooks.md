@@ -37,6 +37,15 @@ Its only job is to stop the scroll. If the hook fails, the rest of the piece doe
 | 19 | Demonstration | "Mira lo que pasa cuando…" — requires a visual | "Mira lo que pasa cuando le pido a una IA una web" |
 | 20 | Revelation | "Te voy a revelar por qué…" and drip the answer | "Te voy a revelar por qué tus anuncios no venden" |
 
+### Format hooks (the format itself is the hook)
+| Type | Formula | Example (es) |
+|---|---|---|
+| Review | "Probé [X] para que tú no tengas que hacerlo" | "Probé 3 salones de eventos en Medellín: este es mi veredicto" |
+| Percentage | "[N]% de [audiencia] [hace/cree X]" (only with a real source) | "El 80% de las novias olvida este detalle" — only if sourced; otherwise reword without the number |
+| Rating | "Califico [X] del 1 al 10" | "Califico las tendencias de decoración de bodas de este año" |
+| Reveal | show the outcome last; tease it in frame 1 | "Así quedó el salón (espera al final)" |
+| Comparison | side-by-side or "barato vs caro", "esperado vs real" | "Montaje de $X vs $Y: ¿se nota?" (real prices only) |
+
 **When to pick which:** authority when people ask the price but don't buy (missing trust); versus for reviews and decisions; result/transformation for series (day 1, day 2…); demonstration only when you can show it; prediction for yearly/seasonal content; numeric only with an angle (it is overused).
 
 ## Visual hooks (frame 1)
@@ -46,12 +55,17 @@ Its only job is to stop the scroll. If the hook fails, the rest of the piece doe
 - **Effects:** desaturated/grey screen, countdown, TV-off, freeze-frame with arrow.
 - **Action + transition:** cover the lens and uncover it in another place.
 - **Proof in frame:** the result, the number, the before/after, the product.
+- **Unexpected object or location:** the speaker somewhere unusual (on the stage rig, inside the empty venue at 4 a.m.).
+- **Movement toward the camera** or a fast reveal (pull a cloth, lights on, door opens).
+- **Text-on-object:** the hook written on a real prop (a sign, the event program, a cake topper).
 - Many people watch muted: the visual + text hook must work without sound.
 
 ## Audio hooks
 - SFX (whoosh, swish, pop) synced to the first zoom/cut.
 - Meme/fun sounds only for casual brands (check `voice.md`).
 - Voice effect or narrator voice; music (trending sound or ambient for emotion).
+- **Real ambient sound** as hook: crowd cheering, the beat drop at the party, a toast — licensed music only for the bed.
+- **First word on frame 1**: no breath, no "hola", no pause.
 - **Avoid the "anti-hook"** (silence + visual only): it measurably hurts retention.
 
 ## Text hooks (on-screen title)
