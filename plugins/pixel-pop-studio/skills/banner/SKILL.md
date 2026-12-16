@@ -12,7 +12,7 @@ description: 'Create profile/cover banners and web or display ad banners (YouTub
 4. **Brand voice for all on-image copy** (`voice.md` + `knowledge/copywriting.md`, `hooks.md`, `ctas.md`): headline ≤ 7 words, one idea, one CTA. Content in the brand language (default Spanish).
 5. **Plan + cost before spending:** run `pixelpop gen … --dry-run`, show format, copy, visual prompt, model, count and estimated cost; generate with `--yes` only after the user's explicit yes to that plan. Compositing/re-rendering is free and needs no approval.
 
-Full step-by-step (tool paths, prompt rules, commands, QA): `${CLAUDE_PLUGIN_ROOT}/compose/IMAGE-WORKFLOW.md` — read it before starting.
+Full step-by-step (tool paths, prompt rules, commands, QA): `<base dir>/../../compose/IMAGE-WORKFLOW.md` — read it before starting.
 
 ## Format and size presets (ask first)
 `yt-banner` 2560×1440 (text only inside the central 1546×423) · `linkedin-banner` 1584×396 (avatar covers bottom-left) · `linkedin-company` 1128×191 · `x-header` 1500×500 (avatar bottom-left) · `fb-cover` 1640×624 (mobile crops sides) · `web-hero` 1920×1080 · `display-leaderboard` 728×90 · `display-rectangle` 300×250.

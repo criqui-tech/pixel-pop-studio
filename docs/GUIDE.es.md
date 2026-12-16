@@ -55,6 +55,11 @@ Escribe estos mensajes en Claude Code, uno por uno:
 /plugin install pixel-pop-type@pixel-pop-studio
 ```
 
+### Codex (OpenAI)
+También funciona en Codex. Los pasos están en el [README, sección 4.4](../README.md#44-codex-openai): agregar el
+marketplace, instalar los agentes con `bash scripts/install-codex.sh`, activar la búsqueda web y la red, e instalar los 3
+plugins con `/plugins`. En Codex los comandos se escriben con `$` (`$content-plan`, `$video-edit`…).
+
 ### Actualizar
 Cuando salgan mejoras: en la app, **Personalizar → Plugins → Pixel Pop Studio → Sincronizar**; en Claude Code,
 `/plugin marketplace update pixel-pop-studio`. Tus marcas y tus contenidos no se tocan.

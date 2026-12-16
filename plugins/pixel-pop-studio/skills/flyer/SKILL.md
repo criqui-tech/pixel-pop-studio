@@ -12,7 +12,7 @@ description: 'Create an event, promotion or announcement flyer for digital shari
 4. **Brand voice for all on-image copy** (`voice.md` + `knowledge/copywriting.md`, `hooks.md`, `ctas.md`): headline ≤ 7 words, one idea, one CTA. Content in the brand language (default Spanish).
 5. **Plan + cost before spending:** run `pixelpop gen … --dry-run`, show format, copy, visual prompt, model, count and estimated cost; generate with `--yes` only after the user's explicit yes to that plan. Compositing/re-rendering is free and needs no approval.
 
-Full step-by-step (tool paths, prompt rules, commands, QA): `${CLAUDE_PLUGIN_ROOT}/compose/IMAGE-WORKFLOW.md` — read it before starting.
+Full step-by-step (tool paths, prompt rules, commands, QA): `<base dir>/../../compose/IMAGE-WORKFLOW.md` — read it before starting.
 
 ## Format and size presets (ask first)
 `flyer-digital` 1080×1350 (WhatsApp/IG) · `ig-portrait` 1080×1350 · `pinterest` 1000×1500 · `flyer-a4` 2480×3508 (print, 300 dpi) · `flyer-letter` 2550×3300 (print, 300 dpi). For print, ask whether the print shop needs bleed (add it with a custom size, e.g. +36 px per side for 3 mm).

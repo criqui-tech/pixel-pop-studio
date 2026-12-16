@@ -40,18 +40,19 @@ Un **marketplace** con tres plugins. Puedes instalar solo los que necesites.
 
 | Plugin | Versión | Para qué | Comandos |
 |---|---|---|---|
-| `pixel-pop-studio` | 0.2.0 | Estrategia y producción: investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, piezas de imagen (posts, carruseles, banners, flyers, miniaturas, historias), generación con IA y revisión de calidad | 18 |
-| `pixel-pop-video` | 0.3.3 | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | 68 |
-| `pixel-pop-type` | 0.3.3 | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), `.srt` y subtítulos traducidos, con las fuentes de tu marca + 44 fuentes libres | 31 |
+| `pixel-pop-studio` | 0.3.1 | Estrategia y producción: investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, piezas de imagen (posts, carruseles, banners, flyers, miniaturas, historias), generación con IA y revisión de calidad | 18 |
+| `pixel-pop-video` | 0.3.5 | Editor de video: más de 60 efectos, línea de tiempo con varios clips, transiciones, lower thirds, banners de redes, B-roll, música y SFX de tu biblioteca, clips generados con IA | 68 |
+| `pixel-pop-type` | 0.3.4 | Subtítulos animados en 16 estilos, textos en pantalla (gancho, título detrás de la persona, cita, palabra clave, cuenta regresiva, encuesta, texto animado), `.srt` y subtítulos traducidos, con las fuentes de tu marca + 44 fuentes libres | 31 |
 
 Dónde funciona cada parte:
 
-| | App de Claude (pestaña Code) | Claude Code (terminal) | claude.ai (navegador) |
-|---|---|---|---|
-| Estrategia, copy, guiones, prompts | ✅ | ✅ | ✅ (con los `.zip`, ver [4.3](#43-claudeai-navegador-solo-estrategia-y-copy)) |
-| Piezas de imagen (PNG) | ✅ | ✅ | ❌ |
-| Edición de video y subtítulos | ✅ | ✅ | ❌ |
-| Generación con IA (APIMart) | ✅ | ✅ | ❌ |
+| | App de Claude (pestaña Code) | Claude Code (terminal) | Codex (OpenAI) | claude.ai (navegador) |
+|---|---|---|---|---|
+| Estrategia, copy, guiones, prompts | ✅ | ✅ | ✅ (ver [4.4](#44-codex-openai)) | ✅ (con los `.zip`, ver [4.3](#43-claudeai-navegador-solo-estrategia-y-copy)) |
+| Agentes de investigación en paralelo | ✅ | ✅ | ✅ (con `install-codex.sh`) | ❌ (en secuencia) |
+| Piezas de imagen (PNG) | ✅ | ✅ | ✅ | ❌ |
+| Edición de video y subtítulos | ✅ | ✅ | ✅ | ❌ |
+| Generación con IA (APIMart) | ✅ | ✅ | ✅ | ❌ |
 
 ---
 
@@ -190,17 +191,50 @@ content-plan, stories, event-coverage, hook, story, cta, copy, script, review; l
 2. En claude.ai: **Configuración → Capacidades → Skills → Subir skill**, un `.zip` a la vez.
 3. Pega tu `brand.md` y `voice.md` en la conversación (o en un Proyecto de Claude) para que respete tu marca.
 
-### 4.4 Actualizar
+### 4.4 Codex (OpenAI)
+
+Pixel Pop también funciona en [Codex](https://developers.openai.com/codex), la herramienta de OpenAI que trabaja en tu
+computador: usa las mismas skills, los agentes de investigación y el mismo motor de video.
+
+1. Agrega el marketplace (en la terminal):
+   ```bash
+   codex plugin marketplace add criqui-tech/pixel-pop-studio
+   ```
+2. Instala los agentes de investigación (los plugins de Codex no traen agentes). Desde una copia del repo:
+   ```bash
+   bash scripts/install-codex.sh
+   ```
+   Los copia a `~/.codex/agents/` (`--project <carpeta>` para un solo proyecto) y te dice qué falta en `~/.codex/config.toml`.
+3. En `~/.codex/config.toml`, activa la búsqueda web en vivo (tendencias frescas) y la red para que `setup.sh` pueda
+   descargar el motor:
+   ```toml
+   web_search = "live"
+
+   [sandbox_workspace_write]
+   network_access = true
+   ```
+4. Abre Codex en la carpeta de tu proyecto, escribe `/plugins` e instala **pixel-pop-studio**, **pixel-pop-video** y
+   **pixel-pop-type**. Abre una sesión nueva.
+5. En Codex los comandos se llaman con `$` en lugar de `/`: `$studio-setup`, `$brand`, `$content-plan`, `$video-edit`…
+   (o `/skills` para verlos todos). También puedes pedirlo en lenguaje normal.
+
+Diferencias con Claude: los agentes se llaman `trend_scout`, `competitor_analyst`, `audience_listener` y `calendar_scout`, y
+las preguntas con opciones llegan como texto. Esta versión se genera desde las mismas fuentes con
+`node scripts/build-codex.mjs`; todavía no se ha probado de punta a punta en Codex, así que reporta cualquier falla.
+
+### 4.5 Actualizar
 
 - **App:** Personalizar → Plugins → Pixel Pop Studio → **Sincronizar**.
 - **Claude Code:** `/plugin marketplace update pixel-pop-studio`.
+- **Codex:** vuelve a agregar o actualizar el marketplace y corre otra vez `bash scripts/install-codex.sh` para los agentes.
 
 Al usar un comando después de actualizar, el `setup.sh` del plugin ve la versión nueva del motor y lo actualiza solo
 (conserva modelos y caché). Tus marcas y tus contenidos no se tocan.
 
-### 4.5 Desinstalar
+### 4.6 Desinstalar
 
 - Quita los plugins desde Personalizar → Plugins (app) o con `/plugin uninstall <plugin>@pixel-pop-studio` (Claude Code).
+- Codex: quítalos desde `/plugins` y borra los agentes con `bash scripts/install-codex.sh --uninstall`.
 - Para liberar el espacio del motor y borrar la API key, elimina la carpeta `~/.pixelpop/`.
 
 ---
@@ -656,6 +690,8 @@ bash plugins/pixel-pop-studio/setup.sh --doctor "ruta/a/mi-proyecto"
 
 ```
 .claude-plugin/marketplace.json      marketplace con los 3 plugins (versiones)
+.agents/plugins/marketplace.json     marketplace para Codex (GENERADO por build-codex.mjs)
+codex/agents/*.toml                  agentes de investigación para Codex (GENERADOS desde plugins/*/agents/*.md)
 engine/                              motor de video (FUENTE DE VERDAD)
   render.mjs                         render de un video con un plan de capas (+ --still, --draft)
   assemble.mjs                       línea de tiempo multi-clip → render.mjs (+ --map, --still, --draft)
@@ -672,7 +708,7 @@ plugins/pixel-pop-type/              TYPE.md · skills/ · engine/ (copia sincro
 library/audio/{music,sfx}/           biblioteca de audio (Git LFS) + LICENSES.md + catalog.json (pack de Pixabay, solo enlaces)
 docs/GUIDE.es.md                     guía para personas no técnicas
 docs/COMMANDS.es.md                  referencia de los 124 comandos, con ejemplos de prompts
-scripts/                             validate.mjs · sync-engine.sh · build-web-zips.sh
+scripts/                             validate.mjs · sync-engine.sh · build-web-zips.sh · build-codex.mjs · install-codex.sh
 .github/workflows/validate.yml       CI
 ```
 
@@ -691,7 +727,14 @@ scripts/                             validate.mjs · sync-engine.sh · build-web
 ```bash
 node scripts/validate.mjs
 ```
-Valida manifiestos y las 117 skills (frontmatter, `name` = carpeta, comandos únicos entre plugins, rutas reales).
+Valida manifiestos, las 124 skills y los agentes (frontmatter, `name` = carpeta, comandos únicos entre plugins, rutas reales) y
+que la versión para Codex esté al día.
+
+```bash
+node scripts/build-codex.mjs
+```
+Regenera la versión para Codex (`.codex-plugin/plugin.json` de cada plugin, `.agents/plugins/marketplace.json` y
+`codex/agents/*.toml`). Córrelo después de cambiar versiones, manifiestos o agentes; nunca edites esos archivos a mano.
 
 ```bash
 bash scripts/sync-engine.sh

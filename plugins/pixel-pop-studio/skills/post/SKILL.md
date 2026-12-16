@@ -12,7 +12,7 @@ description: 'Create a single social media image post (Instagram, Facebook, Link
 4. **Brand voice for all on-image copy** (`voice.md` + `knowledge/copywriting.md`, `hooks.md`, `ctas.md`): headline ≤ 7 words, one idea, one CTA. Content in the brand language (default Spanish).
 5. **Plan + cost before spending:** run `pixelpop gen … --dry-run`, show format, copy, visual prompt, model, count and estimated cost; generate with `--yes` only after the user's explicit yes to that plan. Compositing/re-rendering is free and needs no approval.
 
-Full step-by-step (tool paths, prompt rules, commands, QA): `${CLAUDE_PLUGIN_ROOT}/compose/IMAGE-WORKFLOW.md` — read it before starting.
+Full step-by-step (tool paths, prompt rules, commands, QA): `<base dir>/../../compose/IMAGE-WORKFLOW.md` — read it before starting.
 
 ## Format and size presets (ask first)
 `ig-portrait` 1080×1350 (default for IG/FB feed) · `ig-square` 1080×1080 · `ig-landscape` 1080×566 · `linkedin-post` 1200×1200 · `linkedin-portrait` 1080×1350 · `x-post` 1600×900 · `pinterest` 1000×1500 · `story` 1080×1920 (if they really want vertical, suggest `/story-frame`).

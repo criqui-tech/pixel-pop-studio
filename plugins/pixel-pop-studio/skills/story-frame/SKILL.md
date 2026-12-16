@@ -12,7 +12,7 @@ description: 'Create a vertical 9:16 frame for Instagram/Facebook Stories, Reels
 4. **Brand voice for all on-image copy** (`voice.md` + `knowledge/copywriting.md`, `hooks.md`, `ctas.md`): headline ≤ 7 words, one idea, one CTA. Content in the brand language (default Spanish).
 5. **Plan + cost before spending:** run `pixelpop gen … --dry-run`, show format, copy, visual prompt, model, count and estimated cost; generate with `--yes` only after the user's explicit yes to that plan. Compositing/re-rendering is free and needs no approval.
 
-Full step-by-step (tool paths, prompt rules, commands, QA): `${CLAUDE_PLUGIN_ROOT}/compose/IMAGE-WORKFLOW.md` — read it before starting.
+Full step-by-step (tool paths, prompt rules, commands, QA): `<base dir>/../../compose/IMAGE-WORKFLOW.md` — read it before starting.
 
 ## Format and size presets (ask first)
 `story` 1080×1920 (IG/FB Stories, Reels cover, TikTok, Shorts). Safe zones: top 250 px and bottom 340 px stay free of text (profile bar, reply box, captions); reel covers are also cropped to 1080×1350 in the profile grid, so keep the headline in the center.

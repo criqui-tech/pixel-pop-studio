@@ -13,6 +13,7 @@ PLUGIN="$(cd "$(dirname "$0")" && pwd)"
 HOME_DIR="${PIXELPOP_HOME:-$HOME/.pixelpop}"
 CRED="$HOME_DIR/credentials.env"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+CODEX_DIR="${CODEX_HOME:-$HOME/.codex}"
 
 save_key() {
   local key="$1"
@@ -34,7 +35,7 @@ find_python() {
   done
   return 1
 }
-# Installed sibling plugin root: repo checkout, Claude's installed_plugins.json, or the plugin cache layout
+# Installed sibling plugin root: repo checkout, Claude's installed_plugins.json, the plugin cache layout, or Codex's plugins folder
 # (<cache>/<marketplace>/<plugin>/<version>/).
 find_plugin() {
   local name="$1" p
@@ -48,7 +49,9 @@ find_plugin() {
     if [ -n "$p" ] && [ -f "$p/setup.sh" ]; then echo "$p"; return 0; fi
   fi
   # (paths may contain spaces: read line by line)
-  p="$(ls -d "$PLUGIN"/../../"$name"/*/ "$CLAUDE_DIR"/plugins/cache/*/"$name"/*/ 2>/dev/null | sort -rV | while IFS= read -r d; do
+  # Codex: plugins live under $CODEX_HOME/plugins (personal copy or cache; layout may vary by version)
+  p="$(ls -d "$PLUGIN"/../../"$name"/*/ "$CLAUDE_DIR"/plugins/cache/*/"$name"/*/ \
+    "$CODEX_DIR"/plugins/"$name"/ "$CODEX_DIR"/plugins/*/"$name"/ "$CODEX_DIR"/plugins/cache/*/"$name"/*/ 2>/dev/null | sort -rV | while IFS= read -r d; do
     [ -f "$d/setup.sh" ] && { (cd "$d" && pwd); break; }; done)"
   [ -n "$p" ] && { echo "$p"; return 0; }
   return 1

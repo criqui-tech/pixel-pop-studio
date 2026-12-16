@@ -12,7 +12,7 @@ description: 'Create a high-contrast YouTube (or podcast/course) thumbnail: 2–
 4. **Brand voice for all on-image copy** (`voice.md` + `knowledge/copywriting.md`, `hooks.md`, `ctas.md`): headline ≤ 7 words, one idea, one CTA. Content in the brand language (default Spanish).
 5. **Plan + cost before spending:** run `pixelpop gen … --dry-run`, show format, copy, visual prompt, model, count and estimated cost; generate with `--yes` only after the user's explicit yes to that plan. Compositing/re-rendering is free and needs no approval.
 
-Full step-by-step (tool paths, prompt rules, commands, QA): `${CLAUDE_PLUGIN_ROOT}/compose/IMAGE-WORKFLOW.md` — read it before starting.
+Full step-by-step (tool paths, prompt rules, commands, QA): `<base dir>/../../compose/IMAGE-WORKFLOW.md` — read it before starting.
 
 ## Format and size presets (ask first)
 `yt-thumbnail` 1280×720 (default; the bottom-right corner is kept clear for the timestamp) · custom W×H for other platforms.

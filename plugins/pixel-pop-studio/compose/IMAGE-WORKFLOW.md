@@ -5,7 +5,7 @@ Every image skill follows these steps in order. Do not skip or reorder them. Tal
 ## 0. Locate tools and check the brand
 
 ```bash
-PLUGIN="${CLAUDE_PLUGIN_ROOT}"
+PLUGIN="${CLAUDE_PLUGIN_ROOT:-<folder of this file>/..}"   # Claude Code sets it; elsewhere (Codex) use the plugin folder
 COMPOSE="$PLUGIN/compose"
 PIXELPOP="$HOME/.pixelpop/engine/providers/pixelpop"
 [ -x "$PIXELPOP" ] || PIXELPOP="$PLUGIN/engine/providers/pixelpop"

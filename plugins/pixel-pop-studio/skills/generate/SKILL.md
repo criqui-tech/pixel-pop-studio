@@ -18,8 +18,9 @@ Raw generation only: no text or logos are added (for finished social pieces use 
 
 ```bash
 PIXELPOP="$HOME/.pixelpop/engine/providers/pixelpop"
-[ -x "$PIXELPOP" ] || PIXELPOP="${CLAUDE_PLUGIN_ROOT}/engine/providers/pixelpop"
-[ -x "$PIXELPOP" ] || PIXELPOP="${CLAUDE_PLUGIN_ROOT}/../../engine/providers/pixelpop"
+PLUGIN="${CLAUDE_PLUGIN_ROOT:-<this skill's folder>/../..}"   # Codex and others: the plugin folder, two above this skill
+[ -x "$PIXELPOP" ] || PIXELPOP="$PLUGIN/engine/providers/pixelpop"
+[ -x "$PIXELPOP" ] || PIXELPOP="$PLUGIN/../../engine/providers/pixelpop"
 
 "$PIXELPOP" models [--kind image|video]          # models + estimated prices
 "$PIXELPOP" key status                            # is APIMART_API_KEY configured? (never prints the key)

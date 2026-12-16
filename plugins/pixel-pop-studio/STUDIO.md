@@ -36,7 +36,8 @@ Each command can run alone, but when a previous artifact exists (e.g. `brief.md`
 
 ## 2b. Research agents (planning is the heart of this plugin)
 The plugin ships four research agents in `PLUGIN/agents/`: `trend-scout`, `competitor-analyst`, `audience-listener`, `calendar-scout`
-(in Claude Code they appear as `pixel-pop-studio:<name>`).
+(in Claude Code they appear as `pixel-pop-studio:<name>`; in Codex they are the custom agents `trend_scout`, `competitor_analyst`,
+`audience_listener`, `calendar_scout` installed by `scripts/install-codex.sh` — ask Codex to spawn them by name).
 - **Launch them in parallel** (all in one message) with a brief that includes: today's date, sector + subsector (from `brand.md`), country/city, platforms, pillars, offer, period, content language, and any competitors or ideas the person gave.
 - Each returns a sourced summary. Merge them, remove duplicates, keep the sources and dates, and **never present a trend, date or figure without a source**.
 - If agents are not available (claude.ai web, or the tool is missing), do the same research yourself with web search, step by step, in the same order.

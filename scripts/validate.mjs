@@ -89,6 +89,13 @@ if (market) {
   }
 }
 
+// the Codex version (scripts/build-codex.mjs) must be regenerated whenever manifests or agents change
+{
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/build-codex.mjs"), "--check"], { encoding: "utf8" });
+  if (r.status !== 0) err(`codex build out of date:\n${(r.stderr || r.stdout).trim()}`);
+}
+
 for (const w of warn) console.log(`warn: ${w}`);
 if (errors.length) { for (const e of errors) console.error(`error: ${e}`); process.exit(1); }
 console.log(`ok: ${seen.size} skills and ${agents} agents across ${market?.plugins?.length ?? 0} plugins`);
