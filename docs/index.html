@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pixel Pop Studio — Crea con Claude y ChatGPT</title>
+    <meta
+      name="description"
+      content="Edita videos, diseña imágenes y crea contenido con Pixel Pop Studio. Instala los plugins, sigue seis proyectos y adapta instrucciones para 124 herramientas."
+    />
+    <meta name="theme-color" content="#101010" />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="preload" href="assets/duo.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="catalogo.js" defer></script>
+    <script src="detalles.js" defer></script>
+    <script src="casos-creativos.js" defer></script>
+    <script src="casos-video.js" defer></script>
+    <script src="tareas.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#empezar">Saltar a los ejemplos</a>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="diagonal" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15" /></symbol>
+      <symbol id="arr" viewBox="0 0 24 24"><path d="M2 12h19m-9-9 9 9-9 9" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="M5 3 Q5 1 7 2 L22 11 Q23.5 12 22 13 L7 22 Q5 23 5 21Z" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="5" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m4 4 16 16M4 20 20 4" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="14" rx="2" />
+        <path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5" /></symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7.5" />
+        <path d="m16 16 6 6" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          stroke="none"
+          fill="currentColor"
+          d="M12 .7a11.6 11.6 0 0 0-3.65 22.6c.58.1.8-.25.8-.56v-2.16c-3.23.7-3.92-1.37-3.92-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.04-.71.08-.7.08-.7 1.16.08 1.78 1.19 1.78 1.19 1.03 1.76 2.7 1.25 3.38.96.1-.74.41-1.25.74-1.54-2.58-.29-5.29-1.28-5.29-5.73 0-1.26.45-2.3 1.2-3.11-.12-.3-.52-1.48.11-3.07 0 0 .97-.31 3.19 1.19a11 11 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.59.23 2.77.11 3.07.75.81 1.2 1.85 1.2 3.11 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.16c0 .31.22.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+        />
+      </symbol>
+    </svg>
+    <main>
+      <section id="inicio" class="hero">
+        <header class="wrap">
+          <a class="brand" href="#inicio"
+            ><img src="assets/mark.svg" alt="" width="39" height="39" />Pixel Pop Studio</a
+          >
+          <nav id="links" aria-label="Principal">
+            <a href="#empezar" class="highlight">Empieza aquí</a>
+            <a href="#proyectos">Proyectos</a>
+            <a href="#herramientas">Herramientas</a>
+            <a href="#instalacion">Instalación</a>
+          </nav>
+          <a
+            class="github"
+            href="https://github.com/criqui-tech/pixel-pop-studio"
+            target="_blank"
+            rel="noopener"
+            ><svg><use href="#github" /></svg>GitHub <svg><use href="#diagonal" /></svg
+          ></a>
+          <button id="toggle" aria-label="Menú" aria-controls="links" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M1 8h22M1 16h22" /></svg>
+          </button>
+        </header>
+        <div class="stage wrap">
+          <h1>Pixel Pop <span>Studio</span></h1>
+          <div class="halftone left"></div>
+          <div class="halftone right"></div>
+          <img
+            class="duo"
+            src="assets/duo.webp"
+            width="1402"
+            height="1122"
+            alt="Dos mascotas de Pixel Pop con gafas verde lima y una videocámara"
+          />
+          <div class="pitch">
+            <p>Edita videos, diseña imágenes y crea contenido con <b>Claude</b> y <b>ChatGPT</b>.</p>
+            <a class="action" href="#instalacion"
+              >Instalar Pixel Pop <svg><use href="#diagonal" /></svg
+            ></a>
+          </div>
+          <button id="demo" class="demo" type="button">
+            <span class="play"
+              ><svg><use href="#play" /></svg></span
+            ><span>Ver demo<small>00:18</small></span>
+          </button>
+          <svg class="sketch" viewBox="0 0 154 86" aria-hidden="true">
+            <path
+              d="M148 5c-10 22-41 51-69 47-20-3-25-16-16-22 14-8 18 16 9 25C60 70 37 73 9 65m17-14Q11 60 3 65q9 9 24 15"
+            />
+          </svg>
+        </div>
+      </section>
+      <section id="empezar" class="lessons pad">
+        <div class="wrap learn">
+          <div class="learn-intro">
+            <p class="eyebrow"><span aria-hidden="true"></span> Tu primer diseño</p>
+            <h2>¿Qué quieres <em>crear?</em></h2>
+            <div class="goal-options" role="group" aria-label="Elige qué quieres crear"></div>
+          </div>
+          <div class="comparison">
+            <div class="original print">
+              <img
+                id="source"
+                width="540"
+                height="810"
+                loading="lazy"
+                src="assets/cafe.webp"
+                alt="Foto del café frío"
+              />
+              <span>Antes</span>
+            </div>
+            <svg class="gesture" viewBox="0 0 138 82" aria-hidden="true">
+              <path d="M6 68Q42 21 74 36C99 47 67 62 61 37S100 17 130 42M104 45L132 43 125 14" />
+            </svg>
+            <div class="finished print">
+              <video
+                id="example"
+                playsinline
+                muted
+                preload="none"
+                poster="assets/oferta.webp"
+                aria-label="Resultado del ejemplo"
+              ></video>
+              <span>Después</span>
+              <button class="round" id="motion" aria-label="Reproducir ejemplo">
+                <svg><use href="#play" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="lesson-copy">
+            <h3 id="goal-title"></h3>
+            <p id="supplies"></p>
+            <div id="timeline" role="group" aria-label="Ver el resultado de cada paso"></div>
+            <div class="start-actions">
+              <button class="action" id="adapt">
+                Hacer mi versión <svg><use href="#diagonal" /></svg>
+              </button>
+              <a id="get-original" download>Descargar foto ↓</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="proyectos" class="lessons pad">
+        <div class="wrap">
+          <div class="heading">
+            <div>
+              <p class="eyebrow"><span aria-hidden="true"></span> Seis proyectos paso a paso</p>
+              <h2>Proyectos <em>prácticos</em></h2>
+            </div>
+            <div class="arrows">
+              <button class="round prev" aria-label="Proyecto anterior">
+                <svg><use href="#arr" /></svg>
+              </button>
+              <button class="round next" aria-label="Proyecto siguiente">
+                <svg><use href="#arr" /></svg>
+              </button>
+            </div>
+          </div>
+          <div id="gallery" aria-label="Seis tutoriales en video"></div>
+          <p class="how">
+            Abre un proyecto y elige el paso que quieras repetir. En cada paso puedes probar otros casos y
+            adaptar el texto para tu asistente.
+          </p>
+          <div class="experiments">
+            <h3>Mismo video, <em>distinto estilo</em></h3>
+            <button data-try="transition">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h13L9 20H2z M15 20l6-16" /></svg
+              >Comparar 5 transiciones<svg><use href="#diagonal" /></svg>
+            </button>
+            <button data-try="captions-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5h18v14H3z M6 12h3m3 0h5M6 15h8m3 0h1" /></svg
+              >Probar 16 subtítulos<svg><use href="#diagonal" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="herramientas" class="tools pad">
+        <div class="wrap">
+          <div class="heading">
+            <div>
+              <p class="eyebrow"><span aria-hidden="true"></span> Catálogo completo</p>
+              <h2>Herramientas <sup>124</sup></h2>
+            </div>
+            <p class="catalog-intro">
+              Busca lo que quieres hacer o explora la lista completa. Cada herramienta tiene un video y tres
+              ejemplos que puedes adaptar.
+            </p>
+          </div>
+          <div class="catalog-bar">
+            <label class="search">
+              <svg><use href="#search" /></svg>
+              <input
+                type="search"
+                id="query"
+                aria-label="Buscar herramienta"
+                placeholder="Prueba «quitar el fondo»"
+              />
+            </label>
+            <label class="jump"
+              ><select id="jump" aria-label="Ir a una tarea">
+                <option value="">Ir a una tarea</option>
+              </select></label
+            >
+            <a class="to-top" href="#herramientas" aria-label="Inicio del catálogo">↑</a>
+            <a class="get-started" href="#instalacion"
+              >Instalar <svg><use href="#diagonal" /></svg
+            ></a>
+          </div>
+          <div class="filters" role="group" aria-label="Filtrar por tipo">
+            <button data-group="" aria-pressed="true">Todas · 124</button>
+            <button data-group="Studio">Diseño y contenido · 25</button>
+            <button data-group="Video">Video y audio · 68</button>
+            <button data-group="Type">Texto y subtítulos · 31</button>
+            <span id="count" aria-live="polite"></span>
+          </div>
+          <div id="results"></div>
+        </div>
+      </section>
+      <section id="instalacion" class="setup pad">
+        <div class="wrap setup-grid">
+          <div>
+            <p class="eyebrow"><span aria-hidden="true"></span> Guía de instalación</p>
+            <h2>Instala <br />Pixel <em>Pop</em></h2>
+            <p class="intro">
+              Pixel Pop reúne tres plugins para creadores, marcas y equipos. Describe lo que quieres en tu
+              asistente y Pixel Pop trabaja con tus fotos, videos y textos en la carpeta que elijas.
+            </p>
+            <p class="note">
+              Reserva unos 7 GB libres y una conexión estable. La primera instalación del motor de video puede
+              tardar entre 10 y 40 minutos. El diagnóstico comprueba Node.js, Python y FFmpeg.
+            </p>
+            <details class="browser-note">
+              <summary>¿Qué puedo hacer en el navegador?</summary>
+              <p class="note">
+                Aquí puedes ver ejemplos y preparar instrucciones sin subir archivos ni usar claves. En el
+                chat puedes trabajar ideas y guiones. La edición de archivos con el motor de Pixel Pop
+                requiere Claude Code o Codex con acceso local.
+              </p>
+            </details>
+          </div>
+          <div>
+            <div class="switch" role="group" aria-label="Elige tu asistente">
+              <button data-platform="claude">Claude</button>
+              <button data-platform="codex">ChatGPT · Codex</button>
+            </div>
+            <div id="steps"></div>
+            <a
+              class="guide"
+              href="https://github.com/criqui-tech/pixel-pop-studio/blob/main/README.md#4-instalación-paso-a-paso"
+              target="_blank"
+              rel="noopener"
+              >Consultar la guía completa <svg><use href="#diagonal" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#inicio"
+        ><img src="assets/mark.svg" alt="" width="32" height="32" />Pixel Pop Studio</a
+      ><a href="sistema.html">Sistema de diseño</a
+      ><a href="https://github.com/criqui-tech/pixel-pop-studio">Código en GitHub ↗</a
+      ><a href="#inicio">Volver arriba ↑</a>
+    </footer>
+    <dialog id="viewer" aria-label="Guía de proyecto">
+      <button class="round exit" aria-label="Cerrar">
+        <svg><use href="#close" /></svg>
+      </button>
+      <div class="player">
+        <video
+          id="film"
+          playsinline
+          controls
+          preload="metadata"
+          aria-label="Demostración del proyecto"
+        ></video>
+        <button id="now" hidden>
+          <span><small>Personalizar este paso</small><strong></strong></span
+          ><svg><use href="#diagonal" /></svg>
+        </button>
+      </div>
+      <div class="panel"></div>
+    </dialog>
+    <div class="toast" role="status"></div>
+  </body>
+</html>

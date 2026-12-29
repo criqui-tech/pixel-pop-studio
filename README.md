@@ -1,5 +1,7 @@
 # Pixel Pop Studio
 
+[Ver la web de Pixel Pop Studio](https://criqui-tech.github.io/pixel-pop-studio/) · [Probar los ejemplos paso a paso](https://criqui-tech.github.io/pixel-pop-studio/#empezar) · [Explorar las 124 herramientas](https://criqui-tech.github.io/pixel-pop-studio/#herramientas)
+
 Skills para que Claude (app de escritorio y Claude Code) haga **todo el proceso de creación de contenido** para redes:
 investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, piezas de imagen, edición profesional de video
 y subtítulos.
