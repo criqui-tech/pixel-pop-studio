@@ -14,7 +14,10 @@ const dialog = $('#viewer'),
   panel = $('.panel');
 const gallery = $('#gallery'),
   query = $('#query');
-let platform = 'claude',
+const chatgptGuide = '#instalacion-chatgpt';
+const setupLinks = $$('a[href="#instalacion"]');
+const installLink = () => (platform === 'codex' ? chatgptGuide : '#instalacion');
+let platform = location.hash === chatgptGuide ? 'codex' : 'claude',
   group = '',
   toastTimer;
 
@@ -63,30 +66,57 @@ async function copyText(node, trigger) {
   trigger.timer = setTimeout(() => (trigger.innerHTML = trigger.dataset.normal), 2000);
 }
 
-const snippet = (text) =>
+const snippet = (text, label = 'instrucción') =>
   '<div class="snippet"><code>' +
   esc(text) +
-  '</code><button aria-label="Copiar comando">' +
+  '</code><button aria-label="Copiar ' + label + '" title="Copiar ' + label + '">' +
   icon('copy') +
   '</button></div>';
+const originRepo = 'criqui-tech/pixel-pop-studio';
+const marketplace = `
+  <div class="market-example">
+    <h4>Agregar marketplace de complementos</h4>
+    <dl>
+      <dt>Origen</dt>
+      <dd>${snippet(originRepo, 'origen')}</dd>
+      <dt>Referencia de Git</dt>
+      <dd>${snippet('main', 'referencia de Git')}</dd>
+      <dt>Rutas dispersas</dt>
+      <dd class="empty-path">Deja este campo vacío</dd>
+    </dl>
+  </div>
+  <p>En la app, pulsa <strong>Agregar marketplace</strong>. Solo tienes que hacerlo una vez para los tres complementos.</p>`;
 function install(chosen) {
   platform = chosen;
   const codex = platform === 'codex';
   $$('[data-platform]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.platform === chosen)));
+  $('.setup .guide').href =
+    'https://github.com/' + originRepo + '/blob/main/README.md#' +
+    (codex ? '44-codex-openai' : '41-app-de-claude-mac-o-windows');
+  setupLinks.forEach((a) => a.setAttribute('href', installLink()));
   const steps = codex
     ? [
         [
-          'Abre Codex en tu computador',
-          'Usa una cuenta de ChatGPT con acceso a Codex. Abre Codex desde ChatGPT de escritorio si lo tienes disponible o instala la <a href="https://developers.openai.com/codex/app/" target="_blank" rel="noopener">app de Codex</a>. Inicia sesión y abre una carpeta para tus archivos.',
+          'Abre ChatGPT en tu computador',
+          'Entra en <strong>Codex</strong> desde la app de escritorio. Abre <strong>Complementos</strong> y busca la pantalla «Administra complementos, skills y MCP». En la pestaña <strong>Marketplace</strong>, elige <strong>Agregar marketplace</strong>.',
         ],
         [
-          'Agrega el catálogo',
-          'Instala la <a href="https://developers.openai.com/codex/cli/" target="_blank" rel="noopener">herramienta de terminal de Codex</a> si aún no la tienes. Copia este comando, pégalo en la terminal del computador y pulsa Intro.',
-          'codex plugin marketplace add criqui-tech/pixel-pop-studio',
+          'Agrega el catálogo de Pixel Pop',
+          'Copia los dos primeros valores y pégalos en los campos del mismo nombre en ChatGPT.',
+          marketplace,
         ],
         [
-          'Elige los plugins',
-          'Entra en /plugins, busca Pixel Pop Studio e instala pixel-pop-studio para contenido, pixel-pop-video para edición y pixel-pop-type para textos. Abre una sesión nueva. Para la investigación avanzada consulta los pasos adicionales de la guía.',
+          'Instala los tres complementos',
+          'Vuelve a <strong>Complementos</strong> y elige el catálogo <strong>Pixel Pop Studio</strong>. Abre cada ficha y pulsa <strong>+</strong> para instalarla.',
+          `<ul class="packages">
+            <li><code>pixel-pop-studio</code>Diseños, ideas y guiones</li>
+            <li><code>pixel-pop-video</code>Edición de video y audio</li>
+            <li><code>pixel-pop-type</code>Textos animados y subtítulos</li>
+          </ul>
+          <details class="browser-note">
+            <summary>¿No aparece Pixel Pop Studio?</summary>
+            <p>Revisa el origen y comprueba que «Rutas dispersas» esté vacío. Cierra y vuelve a abrir la app. Si usas una cuenta de trabajo, consulta con tu equipo si puedes agregar complementos. <a href="https://learn.chatgpt.com/docs/plugins" target="_blank" rel="noopener">Ayuda de OpenAI</a></p>
+          </details>`,
         ],
       ]
     : [
@@ -97,7 +127,7 @@ function install(chosen) {
         [
           'Agrega el catálogo',
           'Copia este nombre, pégalo en el campo de origen y pulsa Sincronizar.',
-          'criqui-tech/pixel-pop-studio',
+          snippet(originRepo, 'origen'),
         ],
         [
           'Elige los plugins',
@@ -106,21 +136,25 @@ function install(chosen) {
       ];
   const prefix = codex ? '$' : '/';
   steps.push([
-    'Comprueba la instalación',
-    'Pega esta instrucción en una sesión nueva y sigue el diagnóstico. Cuando veas que el motor está listo, prueba ' +
-      prefix +
-      'brand para definir tu estilo. Puedes omitir APIMart para trabajar con tus archivos.',
-    prefix + 'studio-setup',
+    codex ? 'Abre tu carpeta y prueba Pixel Pop' : 'Comprueba la instalación',
+    codex
+      ? 'En Codex, abre la carpeta de tu proyecto en este computador. Inicia un chat local y envía esta instrucción. Cuando recibas el informe, puedes usar <code>$brand</code> para definir tu estilo.'
+      : 'Pega esta instrucción en una sesión nueva y sigue el diagnóstico. Cuando veas que el motor está listo, prueba /brand para definir tu estilo. Puedes omitir APIMart para trabajar con tus archivos.',
+    snippet(codex
+      ? '$studio-setup Prepara Pixel Pop y comprueba las imágenes, el video y los subtítulos. Omite APIMart y cualquier generación de pago.'
+      : '/studio-setup'),
   ]);
   steps.push([
     'Haz tu primera edición',
     '<a href="assets/cafe.webp" download>Descarga la foto del café</a>, guárdala en la carpeta abierta y pega la instrucción. Cuando el asistente entregue el PNG, <a href="assets/post-cafe.png" target="_blank" rel="noopener">compáralo con el ejemplo</a>. Los colores pueden variar con tu marca.',
-    prefix +
-      'post Crea un post de 1080 × 1350 con cafe.webp. Usa el título «Café frío» y el texto «Tres ingredientes y mucho hielo». Exporta en PNG sin generar imágenes nuevas.',
+    snippet(
+      prefix +
+        'post Crea un post de 1080 × 1350 con cafe.webp. Usa el título «Café frío» y el texto «Tres ingredientes y mucho hielo». Exporta en PNG sin generar imágenes nuevas.',
+    ),
   ]);
   $('#steps').innerHTML = steps
     .map(
-      ([name, how, code], i) =>
+      ([name, how, extra = ''], i) =>
         '<div class="step"><span class="step-number">' +
         pad(i + 1) +
         '</span><div><h3>' +
@@ -128,7 +162,7 @@ function install(chosen) {
         '</h3><p>' +
         how +
         '</p>' +
-        (code ? snippet(code) : '') +
+        extra +
         '</div></div>',
     )
     .join('');
@@ -145,7 +179,12 @@ function install(chosen) {
   );
   $$('.tool').forEach((tool) => ($('small', tool).textContent = prefix + tool.dataset.id));
 }
-$$('[data-platform]').forEach((b) => (b.onclick = () => install(b.dataset.platform)));
+$$('[data-platform]').forEach((b) => {
+  b.onclick = () => {
+    install(b.dataset.platform);
+    history.replaceState(null, '', installLink());
+  };
+});
 install(platform);
 
 gallery.innerHTML = courses
@@ -665,10 +704,10 @@ function generator({ prompt, prefix = '', variantes = [], videoLabel = 'Ejemplo 
     ${buttons}
     <div class="form">${fields.map(([, label, val]) => '<label>' + esc(label) + '<input type="text" value="' + esc(val) + '" maxlength="160"></label>').join('')}</div>
     <h3 class="section-label"><span>03</span> Copia y pega en tu asistente</h3>
-    <div class="output"><label>Instrucción para <select aria-label="Asistente"><option value="claude">Claude</option><option value="codex">ChatGPT · Codex</option></select></label>
+    <div class="output"><label>Instrucción para <select aria-label="Asistente"><option value="claude">Claude</option><option value="codex">ChatGPT de escritorio</option></select></label>
     <p id="instruction" aria-live="polite"></p></div>
     <button class="wide">${icon('copy')} Copiar instrucción</button>
-    <p class="aside">Abre la carpeta de tu proyecto en el asistente y pega el texto. Si aún no tienes Pixel Pop, <button id="link-setup">consulta la guía de instalación</button>.</p>
+    <p class="aside"><span id="paste-help"></span> Si aún no tienes Pixel Pop, <button id="link-setup">consulta la guía de instalación</button>.</p>
     <div class="tour"></div>`,
   );
   const fieldsUI = $$('.form input', panel),
@@ -676,6 +715,12 @@ function generator({ prompt, prefix = '', variantes = [], videoLabel = 'Ejemplo 
     choose = $('.output select', panel),
     copy = $('.wide', panel);
   choose.value = platform;
+  function pasteHelp() {
+    $('#paste-help').textContent = platform === 'codex'
+      ? 'En ChatGPT de escritorio, abre tu carpeta en Codex y pega el texto en un chat local.'
+      : 'Abre la carpeta de tu proyecto en Claude Code y pega el texto.';
+  }
+  pasteHelp();
   function update() {
     let n = 0;
     const text = prompt.replace(field, () => fieldsUI[n++].value.trim());
@@ -707,14 +752,15 @@ function generator({ prompt, prefix = '', variantes = [], videoLabel = 'Ejemplo 
   );
   choose.onchange = () => {
     install(choose.value);
+    pasteHelp();
     update();
   };
   update();
   copy.onclick = (ev) => copyText(target, ev.currentTarget);
   $('#link-setup').onclick = () => {
     dialog.close();
-    location.hash = 'instalacion';
-    $('#instalacion').scrollIntoView();
+    location.hash = installLink();
+    $(installLink()).scrollIntoView();
   };
 }
 function openLesson(item) {
@@ -829,6 +875,8 @@ function openTool(t) {
 
 function openFromLink() {
   const [type, id] = location.hash.slice(1).split('/');
+  if (location.hash === chatgptGuide && platform !== 'codex') install('codex');
+  if (location.hash === '#instalacion' && platform !== 'claude') install('claude');
   const item = tools.find((t) => t.id === id);
   const course = courseOf(id);
   if (type === 'herramienta' && item) openTool(item);

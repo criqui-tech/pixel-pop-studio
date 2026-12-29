@@ -58,10 +58,45 @@ server.listen(0, '127.0.0.1', async () => {
     assert.equal(await p.locator('.step').count(), 5);
     assert.match(await p.locator('.snippet code').last().textContent(), /^\/post /);
     await p.click('[data-platform=codex]');
+    const desktopLink = p.url().split('#')[0] + '#instalacion-chatgpt';
+    assert.equal(p.url(), desktopLink);
+    assert.doesNotMatch(await p.innerText('#steps'), /terminal|codex plugin|\/plugins/i);
+    assert.deepEqual(await p.locator('.market-example dt').allTextContents(), [
+      'Origen', 'Referencia de Git', 'Rutas dispersas',
+    ]);
+    assert.match(await p.innerText('.empty-path'), /vacío/);
+    assert.deepEqual(await p.locator('.packages code').allTextContents(), [
+      'pixel-pop-studio', 'pixel-pop-video', 'pixel-pop-type',
+    ]);
+    assert.match(await p.locator('.snippet code').nth(2).textContent(), /^\$studio-setup .*Omite APIMart/);
     assert.match(await p.locator('.snippet code').last().textContent(), /^\$post /);
-    await p.click('.snippet button');
-    assert.match(await p.evaluate(() => navigator.clipboard.readText()), /codex plugin marketplace add/);
+    await p.getByRole('button', { name: 'Copiar origen' }).click();
+    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), 'criqui-tech/pixel-pop-studio');
+    await p.getByRole('button', { name: 'Copiar referencia de Git' }).click();
+    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), 'main');
+    await p.reload();
+    await p.waitForSelector('.market-example');
+    await p.waitForFunction(() => {
+      const top = document.querySelector('.switch').getBoundingClientRect().top;
+      return top >= 0 && top < 100;
+    });
+    assert.equal(await p.getAttribute('[data-platform=codex]', 'aria-pressed'), 'true');
+    assert.ok((await p.getAttribute('.guide', 'href')).endsWith('#44-codex-openai'));
+    for (const width of [1440, 841, 390, 320, 1280]) {
+      await p.setViewportSize({ width, height: 950 });
+      await p.evaluate(() => document.querySelector('.switch').scrollIntoView());
+      await p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.ok(await p.evaluate(() =>
+        Array.from(document.querySelectorAll('.switch, .step, .snippet, .market-example')).every(
+          (el) => el.getBoundingClientRect().right <= innerWidth && el.scrollWidth <= el.clientWidth + 1,
+        ),
+      ), 'Guía de escritorio en ' + width + ' px');
+      if (captures) await p.screenshot({ path: captures + '/chatgpt-' + width + '.png' });
+    }
     await p.click('[data-platform=claude]');
+    assert.ok(p.url().endsWith('#instalacion'));
+    assert.equal(await p.locator('.market-example').count(), 0);
+    assert.equal(await p.locator('.snippet code').nth(1).textContent(), '/studio-setup');
     await p.click('.arrows .next');
     await p.waitForTimeout(200);
     assert.ok(await p.locator('#gallery').evaluate((e) => e.scrollLeft > 1));
@@ -71,6 +106,7 @@ server.listen(0, '127.0.0.1', async () => {
     await p.click('.chapter');
     await p.waitForTimeout(300);
     await p.selectOption('.output select', 'codex');
+    assert.match(await p.innerText('#paste-help'), /ChatGPT de escritorio/);
     const download = p.waitForEvent('download');
     await p.click('a.practice');
     assert.equal((await download).suggestedFilename(), 'practica-cafe.zip');
@@ -206,9 +242,11 @@ server.listen(0, '127.0.0.1', async () => {
     const t = await p.evaluate(() => document.querySelector('#film').currentTime);
     console.log('Enlace directo y repetición', t);
     assert.ok(t >= 9 && t < 12);
+    await p.selectOption('.output select', 'codex');
     await p.click('#link-setup');
     await p.waitForTimeout(100);
-    assert.equal(p.url(), root + '#instalacion');
+    assert.equal(p.url(), desktopLink);
+    assert.equal(await p.getAttribute('[data-platform=codex]', 'aria-pressed'), 'true');
     for (const width of [1440, 768, 390, 320]) {
       await p.setViewportSize({ width, height: 845 });
       await p.goto(root + 'sistema.html');

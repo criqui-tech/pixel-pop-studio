@@ -2,13 +2,13 @@
 
 [Ver la web de Pixel Pop Studio](https://criqui-tech.github.io/pixel-pop-studio/) · [Probar los ejemplos paso a paso](https://criqui-tech.github.io/pixel-pop-studio/#empezar) · [Explorar las 124 herramientas](https://criqui-tech.github.io/pixel-pop-studio/#herramientas)
 
-Skills para que Claude (app de escritorio y Claude Code) haga **todo el proceso de creación de contenido** para redes:
-investigación, plan de contenido, hooks, storytelling, CTAs, copy, guiones, piezas de imagen, edición profesional de video
-y subtítulos.
+Con Pixel Pop Studio puedes **crear contenido para redes** en [ChatGPT de escritorio con Codex](#44-codex-openai)
+o en [Claude](#41-app-de-claude-mac-o-windows). Puedes investigar ideas, planear publicaciones, escribir guiones,
+diseñar imágenes, editar videos y añadir subtítulos.
 
-Es **agnóstico a la marca**: este repo trae las reglas, los flujos y los motores. El sistema de diseño y el tono y voz los
-pone cada proyecto en su carpeta `.pixelpop/` (el comando `/brand` la crea por ti). Los comandos están en inglés y el
-contenido sale en **español** por defecto (cada marca puede elegir otro idioma).
+Cada proyecto guarda su diseño y tono de voz en la carpeta `.pixelpop/`. Para crearla, escribe `$brand` en Codex o
+`/brand` en Claude. Los comandos están en inglés y el contenido sale en **español** por defecto. Puedes elegir otro
+idioma para cada marca.
 
 > **¿No eres técnico?** Lee la [guía paso a paso en español](docs/GUIDE.es.md): está escrita sin jerga, con recetas para
 > cada tipo de pieza.
@@ -138,18 +138,25 @@ competidores, lo que pregunta tu audiencia y fechas del calendario), `/ideas` gu
 
 ## 3. Requisitos
 
-- Un **plan de pago de Claude** (Pro, Max, Team o Enterprise).
-- La **app de Claude para escritorio** (Mac o Windows) usando la pestaña **Code**, o **Claude Code** en la terminal
-  (Mac, Linux o Windows con Git Bash).
+Elige la aplicación que vas a usar.
+
+- **[ChatGPT de escritorio con Codex](#44-codex-openai)** con acceso a los complementos y a la carpeta de tu proyecto.
+- **[Claude de escritorio](#41-app-de-claude-mac-o-windows)** (Mac o Windows) en la pestaña **Code**, o **Claude Code**
+  en la terminal (Mac, Linux o Windows con Git Bash). Para Claude necesitas un plan de pago.
+
+En ambos casos, ten en cuenta estos requisitos.
+
 - Unos **7 GB libres** en disco y conexión a internet la primera vez (el motor de video descarga ~3,5 GB de herramientas y
   modelos).
-- Herramientas del sistema: **Node.js 18+**, **Python 3.10+**, **ffmpeg/ffprobe**. No tienes que instalarlas a mano:
-  `/studio-setup` las detecta e instala (puede pedirte la contraseña del computador).
-- Opcional: una cuenta de **[APIMart](https://apimart.ai)** para generar imágenes y clips con IA.
+- Pixel Pop revisa si tienes **Node.js 18+**, **Python 3.10+** y **ffmpeg/ffprobe** durante el primer uso.
+  Tu computador puede pedir permiso para instalar lo que falte.
+- Solo necesitas una cuenta de **[APIMart](https://apimart.ai)** si quieres generar imágenes o clips de pago con IA.
 
 ---
 
 ## 4. Instalación paso a paso
+
+Si usas **ChatGPT de escritorio**, ve directamente a [instalar Pixel Pop desde Complementos](#44-codex-openai).
 
 ### 4.1 App de Claude (Mac o Windows)
 
@@ -195,40 +202,75 @@ content-plan, stories, event-coverage, hook, story, cta, copy, script, review; l
 
 ### 4.4 Codex (OpenAI)
 
-Pixel Pop también funciona en [Codex](https://developers.openai.com/codex), la herramienta de OpenAI que trabaja en tu
-computador: usa las mismas skills, los agentes de investigación y el mismo motor de video.
+Desde **ChatGPT de escritorio** puedes seguir estos pasos o abrir la [guía con campos para copiar](https://criqui-tech.github.io/pixel-pop-studio/#instalacion-chatgpt).
 
-1. Agrega el marketplace (en la terminal):
+1. Abre **Codex → Complementos** en ChatGPT. En **Administra complementos, skills y MCP**, selecciona la pestaña
+   **Marketplace** y pulsa **Agregar marketplace**. Se abrirá **Agregar marketplace de complementos**.
+2. Completa el formulario como se muestra en esta tabla.
+
+   | Campo | Qué poner |
+   |---|---|
+   | **Origen** | `criqui-tech/pixel-pop-studio` |
+   | **Referencia de Git** | `main` |
+   | **Rutas dispersas** | Deja el campo vacío. El texto gris `plugins/codex` es solo un ejemplo. |
+
+3. Pulsa **Agregar marketplace**. Vuelve a **Complementos** y elige **Pixel Pop Studio**. Abre cada ficha y pulsa **+** para instalarla.
+   - **pixel-pop-studio** prepara el proyecto y crea textos, planes e imágenes.
+   - **pixel-pop-video** edita tus clips y añade efectos y transiciones.
+   - **pixel-pop-type** coloca títulos y subtítulos animados en tus videos.
+4. En Codex, abre la carpeta de tu proyecto en el computador. Inicia un chat local nuevo y envía este mensaje.
+
+   ```text
+   $studio-setup Prepara Pixel Pop y comprueba las imágenes, el video y los subtítulos.
+   Omite APIMart y cualquier generación de pago.
+   ```
+
+Cuando veas el informe de la prueba, sigue con [tu marca](#5-primer-uso-paso-a-paso). Los ejemplos de Claude
+que empiezan por `/` se escriben con `$` en Codex, como `$brand` o `$video-edit`. También puedes pedirlo con tus palabras.
+
+<details>
+<summary>Opcional para usuarios avanzados · Terminal y agentes de investigación</summary>
+
+Si ya agregaste el marketplace en la app, puedes omitir el primer paso. Los agentes adicionales sirven para investigar
+en paralelo y son independientes de la edición de imágenes, video y subtítulos.
+
+1. Si usas la terminal de Codex, agrega el marketplace e instala los tres complementos desde `/plugins`.
+
    ```bash
    codex plugin marketplace add criqui-tech/pixel-pop-studio
    ```
-2. Instala los agentes de investigación (los plugins de Codex no traen agentes). Desde una copia del repo:
+
+2. Para instalar los agentes de investigación desde una copia local del repositorio, ejecuta el siguiente comando.
+
    ```bash
    bash scripts/install-codex.sh
    ```
+
    Los copia a `~/.codex/agents/` (`--project <carpeta>` para un solo proyecto) y te dice qué falta en `~/.codex/config.toml`.
-3. En `~/.codex/config.toml`, activa la búsqueda web en vivo (tendencias frescas) y la red para que `setup.sh` pueda
-   descargar el motor:
+3. Si necesitas búsqueda en vivo para consultar tendencias o acceso a la red para descargar el motor, revisa estos
+   ajustes en `~/.codex/config.toml` según los permisos de tu entorno.
+
    ```toml
    web_search = "live"
 
    [sandbox_workspace_write]
    network_access = true
    ```
-4. Abre Codex en la carpeta de tu proyecto, escribe `/plugins` e instala **pixel-pop-studio**, **pixel-pop-video** y
-   **pixel-pop-type**. Abre una sesión nueva.
-5. En Codex los comandos se llaman con `$` en lugar de `/`: `$studio-setup`, `$brand`, `$content-plan`, `$video-edit`…
-   (o `/skills` para verlos todos). También puedes pedirlo en lenguaje normal.
 
-Diferencias con Claude: los agentes se llaman `trend_scout`, `competitor_analyst`, `audience_listener` y `calendar_scout`, y
+4. Abre una sesión nueva en la carpeta de tu proyecto. Con `/skills` puedes consultar las herramientas disponibles.
+
+Los agentes se llaman `trend_scout`, `competitor_analyst`, `audience_listener` y `calendar_scout`, y
 las preguntas con opciones llegan como texto. Esta versión se genera desde las mismas fuentes con
-`node scripts/build-codex.mjs`; todavía no se ha probado de punta a punta en Codex, así que reporta cualquier falla.
+`node scripts/build-codex.mjs`. Todavía no se ha probado de punta a punta en Codex.
+
+</details>
 
 ### 4.5 Actualizar
 
-- **App:** Personalizar → Plugins → Pixel Pop Studio → **Sincronizar**.
-- **Claude Code:** `/plugin marketplace update pixel-pop-studio`.
-- **Codex:** vuelve a agregar o actualizar el marketplace y corre otra vez `bash scripts/install-codex.sh` para los agentes.
+- **ChatGPT de escritorio** · En **Complementos → Marketplace**, busca **Pixel Pop Studio** y comprueba si hay actualizaciones.
+- En **Claude de escritorio**, ve a **Personalizar → Plugins → Pixel Pop Studio → Sincronizar**.
+- En **Claude Code**, escribe `/plugin marketplace update pixel-pop-studio`.
+- Si instalaste los agentes opcionales de Codex, actualízalos con `bash scripts/install-codex.sh` desde el repositorio actualizado.
 
 Al usar un comando después de actualizar, el `setup.sh` del plugin ve la versión nueva del motor y lo actualiza solo
 (conserva modelos y caché). Tus marcas y tus contenidos no se tocan.
@@ -236,7 +278,8 @@ Al usar un comando después de actualizar, el `setup.sh` del plugin ve la versi�
 ### 4.6 Desinstalar
 
 - Quita los plugins desde Personalizar → Plugins (app) o con `/plugin uninstall <plugin>@pixel-pop-studio` (Claude Code).
-- Codex: quítalos desde `/plugins` y borra los agentes con `bash scripts/install-codex.sh --uninstall`.
+- En ChatGPT de escritorio, quita cada complemento desde **Complementos**. Si instalaste los agentes opcionales,
+  puedes quitarlos con `bash scripts/install-codex.sh --uninstall`.
 - Para liberar el espacio del motor y borrar la API key, elimina la carpeta `~/.pixelpop/`.
 
 ---
@@ -245,7 +288,8 @@ Al usar un comando después de actualizar, el `setup.sh` del plugin ve la versi�
 
 ### Paso 1 · `/studio-setup` (una sola vez por computador)
 
-Abre la carpeta de tu proyecto en Claude y escribe **`/studio-setup`**. Claude lo hace todo solo:
+Abre la carpeta de tu proyecto y escribe **`$studio-setup`** en ChatGPT de escritorio con Codex o
+**`/studio-setup`** en Claude. Si ya hiciste la prueba de la sección 4.4, pasa al paso 2.
 
 | Etapa | Qué hace | Cuánto tarda |
 |---|---|---|
@@ -260,7 +304,7 @@ Si te saltas este paso no pasa nada: cada comando prepara lo que necesita la pri
 
 ### Paso 2 · `/brand` (una vez por proyecto o marca)
 
-Escribe **`/brand`**. Claude:
+Escribe **`$brand`** en Codex o **`/brand`** en Claude. El asistente completa estos pasos.
 
 1. Busca tu sistema de diseño en la carpeta: configuración de Tailwind, variables CSS, `tokens.json`, brand book en PDF,
    exportaciones de Figma, logos y fuentes.

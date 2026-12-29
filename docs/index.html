@@ -231,26 +231,26 @@
             <p class="eyebrow"><span aria-hidden="true"></span> Guía de instalación</p>
             <h2>Instala <br />Pixel <em>Pop</em></h2>
             <p class="intro">
-              Pixel Pop reúne tres plugins para creadores, marcas y equipos. Describe lo que quieres en tu
+              Pixel Pop reúne tres complementos para creadores, marcas y equipos. Describe lo que quieres en tu
               asistente y Pixel Pop trabaja con tus fotos, videos y textos en la carpeta que elijas.
             </p>
             <p class="note">
               Reserva unos 7 GB libres y una conexión estable. La primera instalación del motor de video puede
-              tardar entre 10 y 40 minutos. El diagnóstico comprueba Node.js, Python y FFmpeg.
+              tardar entre 10 y 40 minutos. El asistente revisará qué necesitas para empezar.
             </p>
             <details class="browser-note">
               <summary>¿Qué puedo hacer en el navegador?</summary>
               <p class="note">
                 Aquí puedes ver ejemplos y preparar instrucciones sin subir archivos ni usar claves. En el
                 chat puedes trabajar ideas y guiones. La edición de archivos con el motor de Pixel Pop
-                requiere Claude Code o Codex con acceso local.
+                requiere acceso a tu carpeta desde Claude Code o Codex en ChatGPT de escritorio.
               </p>
             </details>
           </div>
           <div>
-            <div class="switch" role="group" aria-label="Elige tu asistente">
-              <button data-platform="claude">Claude</button>
-              <button data-platform="codex">ChatGPT · Codex</button>
+            <div class="switch" id="instalacion-chatgpt" role="group" aria-label="Elige tu asistente">
+              <button data-platform="claude" aria-controls="steps">Claude</button>
+              <button data-platform="codex" aria-controls="steps">ChatGPT de escritorio</button>
             </div>
             <div id="steps"></div>
             <a

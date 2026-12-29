@@ -1,14 +1,13 @@
 # Guía de Pixel Pop Studio
 
-Esta guía es para ti si quieres crear contenido para redes con Claude **sin saber programar**. Explica cómo instalarlo, qué
-pedirle y qué hacer si algo falla. No necesitas escribir comandos: tú le hablas a Claude como a una persona y Claude hace el
-trabajo en tu computador.
+Esta guía te ayuda a crear contenido para redes con **ChatGPT de escritorio con Codex** o **Claude**.
+Puedes pedir lo que quieres con tus propias palabras, aunque nunca hayas diseñado una imagen ni editado un video.
 
 ---
 
 ## 1. ¿Qué es?
 
-Pixel Pop Studio es un conjunto de habilidades para Claude que cubre todo el proceso de un contenido:
+Pixel Pop Studio reúne herramientas para crear contenido de principio a fin.
 
 **idea → investigación → plan → gancho → guion o textos → imagen o video → revisión → listo para publicar**
 
@@ -27,19 +26,43 @@ carpeta llamada `.pixelpop/` y todo lo que se crea respeta esa marca.
 
 ## 2. Qué necesitas
 
-- Un plan de pago de Claude (Pro, Max, Team o Enterprise).
-- La **app de Claude para escritorio** (Mac o Windows), usando la pestaña **Code**, o **Claude Code** en la terminal.
-  En claude.ai (navegador) solo funciona la parte de estrategia y textos (ver sección 10).
-- Unos **5 GB libres** en el disco y conexión a internet la primera vez (se descargan herramientas y modelos).
-- Opcional: una cuenta de **APIMart** si quieres que la IA genere imágenes o clips de video. Sin ella, todo lo demás
-  funciona: textos, guiones, piezas con tus propias fotos, edición de tus videos y subtítulos.
+Elige una de estas opciones.
 
-No tienes que instalar nada a mano: la primera vez Claude instala lo que falte (Node.js, Python y ffmpeg). Puede que tu
-computador te pida tu contraseña para permitirlo.
+- **[ChatGPT de escritorio con Codex](#codex-openai)** con acceso a los complementos y a la carpeta de tu proyecto.
+- **Claude** con un plan de pago. Usa la pestaña **Code** de la app de escritorio o Claude Code en la terminal.
+  En claude.ai (navegador) solo funciona la parte de estrategia y textos (ver sección 10).
+
+Reserva unos **7 GB libres** y una conexión a internet para la primera instalación. El asistente revisará qué herramientas
+faltan y puede pedirte permiso para instalarlas. **APIMart** solo es necesario si quieres generar imágenes o clips de pago
+con IA. Puedes editar tus fotos y videos, poner subtítulos y preparar contenido sin conectar APIMart.
 
 ---
 
 ## 3. Instalar
+
+### Codex (OpenAI)
+
+Abre **ChatGPT de escritorio** y entra en **Codex**. La [guía visual](https://criqui-tech.github.io/pixel-pop-studio/#instalacion-chatgpt) te permite copiar los valores de cada campo.
+
+1. Abre **Complementos**. En **Administra complementos, skills y MCP**, entra en **Marketplace** y pulsa
+   **Agregar marketplace**. Se abrirá la ventana **Agregar marketplace de complementos**.
+2. En **Origen**, pega `criqui-tech/pixel-pop-studio`.
+3. En **Referencia de Git**, escribe `main`.
+4. Deja **Rutas dispersas** vacío. Si ves `plugins/codex` en gris, es solo un ejemplo.
+5. Pulsa **Agregar marketplace**. Vuelve a **Complementos** y selecciona el catálogo **Pixel Pop Studio**.
+6. Abre cada ficha y pulsa **+** para instalar el complemento.
+   - **pixel-pop-studio** te ayuda a crear textos e imágenes.
+   - **pixel-pop-video** te permite editar tus videos.
+   - **pixel-pop-type** añade títulos y subtítulos.
+7. En Codex, abre la carpeta donde tienes tus fotos o videos. Inicia un chat local nuevo y envía este mensaje.
+
+   ```text
+   $studio-setup Prepara Pixel Pop y comprueba las imágenes, el video y los subtítulos.
+   Omite APIMart y cualquier generación de pago.
+   ```
+
+Espera el informe de la prueba y sigue con el paso 3 de [Primer uso](#4-primer-uso-una-sola-vez).
+Si quieres investigar con varios agentes a la vez, consulta las [opciones avanzadas de Codex](../README.md#44-codex-openai).
 
 ### App de Claude (Mac o Windows)
 1. Abre la app y ve a **Personalizar → Plugins**.
@@ -55,31 +78,27 @@ Escribe estos mensajes en Claude Code, uno por uno:
 /plugin install pixel-pop-type@pixel-pop-studio
 ```
 
-### Codex (OpenAI)
-También funciona en Codex. Los pasos están en el [README, sección 4.4](../README.md#44-codex-openai): agregar el
-marketplace, instalar los agentes con `bash scripts/install-codex.sh`, activar la búsqueda web y la red, e instalar los 3
-plugins con `/plugins`. En Codex los comandos se escriben con `$` (`$content-plan`, `$video-edit`…).
-
 ### Actualizar
-Cuando salgan mejoras: en la app, **Personalizar → Plugins → Pixel Pop Studio → Sincronizar**; en Claude Code,
-`/plugin marketplace update pixel-pop-studio`. Tus marcas y tus contenidos no se tocan.
+
+- En ChatGPT de escritorio, busca **Pixel Pop Studio** en **Complementos → Marketplace** y revisa si hay actualizaciones.
+- En Claude de escritorio, ve a **Personalizar → Plugins → Pixel Pop Studio → Sincronizar**.
+- En Claude Code, escribe `/plugin marketplace update pixel-pop-studio`.
 
 ---
 
 ## 4. Primer uso (una sola vez)
 
-1. **Abre la carpeta de tu proyecto** en Claude (la carpeta de tu negocio o de tu cliente; si no tienes una, crea una carpeta
-   vacía, por ejemplo `Mi marca`).
-2. Escribe **`/studio-setup`**. Claude:
-   - instala lo que falte en tu computador,
-   - prepara el editor de video (tarda de 10 a 40 minutos según tu conexión y descarga unos 3,5 GB, solo la primera vez),
-   - te pregunta si quieres conectar APIMart y guarda tu clave **solo en tu computador**,
-   - hace una prueba corta y te muestra una tabla con lo que quedó listo.
-3. Escribe **`/brand`**. Claude busca tu marca en la carpeta (colores, fuentes, logo, textos de tu web) y te hace pocas
-   preguntas: a qué te dedicas, a quién le hablas, cómo hablas, qué dolores tiene tu audiencia. Al final te muestra un
-   resumen para que lo corrijas.
+1. **Abre la carpeta de tu proyecto** en Codex o Claude. Si todavía no tienes una, crea una carpeta llamada `Mi marca`.
+2. Si todavía no hiciste la prueba, envía **`$studio-setup`** en Codex o **`/studio-setup`** en Claude.
+   El asistente instala lo que falta y te muestra una tabla con lo que quedó listo. Puedes omitir APIMart.
+   Preparar el editor de video tarda de 10 a 40 minutos y descarga unos 3,5 GB la primera vez.
+3. Escribe **`$brand`** en Codex o **`/brand`** en Claude. El asistente busca tus colores, fuentes, logo y textos en la
+   carpeta. Te pregunta a qué te dedicas, a quién le hablas y qué tono usas. Al final puedes corregir el resumen.
 
-Si trabajas para varias marcas, usa **una carpeta por marca** y haz `/brand` en cada una.
+Si trabajas para varias marcas, usa **una carpeta por marca** y repite el paso 3 en cada una.
+
+**Para usar los ejemplos de esta guía en Codex**, cambia la barra `/` por el signo `$`. Por ejemplo, `/video-edit`
+se escribe `$video-edit`. También puedes decir «Recorta los silencios de mi video y añade subtítulos grandes».
 
 ---
 
