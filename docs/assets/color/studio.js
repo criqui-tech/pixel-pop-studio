@@ -4,10 +4,37 @@
   'use strict';
   const lab = $('#color'), stage = $('#color-stage'), video = $('#color-clip');
   const canvas = $('#graded'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const reference = $('#grade-a'), leftCtx = reference.getContext('2d', { willReadFrequently: true });
+  const pin = $('#pin-grade'), groups = $('#color-collections');
+  const swap = $('#swap-grades'), suggest = $('#suggest-grades');
   const wipe = $('#color-wipe'), strength = $('#strength'), play = $('#color-play');
   const timeline = $('#color-time'), assistant = $('#color-assistant'), gamut = $('#gamut');
   const prompt = $('#color-prompt'), download = $('#download-grade');
   const styles = {
+    marea: ['Marea', 'Sombras azul petróleo y luz cálida en la piel. Prueba un retrato junto al mar.'],
+    duna: ['Duna', 'Tonos de arena y cielos suaves para paisajes secos o fachadas al sol.'],
+    titanio: ['Titanio', 'Sombras marcadas y poco color para destacar acero, asfalto y movimiento.'],
+    negativo: ['Negativo 35', 'Sombras verdes y reflejos rosados para un paseo con aire de película analógica.'],
+    cobalto: ['Cobalto', 'Azules profundos y destellos cálidos para la ciudad al anochecer.'],
+    plata: ['Plata', 'Monocromo de sombras frías. Destaca los rostros en una escena a contraluz.'],
+    seda: ['Seda', 'Suaviza el contraste del rostro. Pruébalo al 65 % en una entrevista junto a una ventana.'],
+    miel: ['Miel', 'Da un toque bronce a la piel y a la madera en retratos con luz de tarde.'],
+    petalo: ['Pétalo', 'Rosas pastel y sombras suaves para maquillaje, flores y sesiones de moda.'],
+    editorial: ['Editorial', 'Rojos definidos sobre fondos discretos para resaltar labios o prendas de vestir.'],
+    latte: ['Latte', 'Marrones mate y azules discretos para retratos en interiores o cafeterías.'],
+    marfil: ['Marfil', 'Blancos crema y sombras frescas para bodas y retratos con mucha luz.'],
+    laguna: ['Laguna', 'Convierte los azules en turquesa. Prueba con agua y cielo en un día de playa.'],
+    dorada: ['Hora dorada', 'Luces ámbar y sombras ciruela para un atardecer en la carretera.'],
+    olivo: ['Olivo', 'Verdes de bosque y tonos tierra para caminatas, jardines y montañas.'],
+    postal: ['Postal', 'Ilumina el cielo y realza los rojos en mercados y calles llenas de color.'],
+    glaciar: ['Glaciar', 'Blancos fríos y azules claros para nieve, niebla y días nublados.'],
+    terracota: ['Terracota', 'Resalta ladrillos y tejados con tonos arcilla sobre un cielo más oscuro.'],
+    neon: ['Neón', 'Luces fucsias y azules eléctricos para conciertos. Empieza al 45 % si hay rostros.'],
+    tungsteno: ['Tungsteno', 'Separa la luz cálida de un escaparate de las sombras turquesa de la calle.'],
+    jade: ['Jade', 'Sombras esmeralda y rojos definidos para estaciones, túneles y calles mojadas.'],
+    medianoche: ['Medianoche', 'Azules oscuros y luz tenue para una escena de suspenso. Prueba al 50 %.'],
+    sodio: ['Sodio', 'Farolas de cobre y colores apagados para un recorrido nocturno en auto.'],
+    ultravioleta: ['Ultravioleta', 'Violetas intensos y reflejos fríos para luces de escenario y pistas de baile.'],
     cinema: ['Cine', 'Sombras más profundas y color contenido. Pruébalo en un videoclip.'],
     warm: ['Cálido', 'Reflejos dorados para pieles, comida y escenas de tarde.'],
     cool: ['Frío', 'Color más fresco para la ciudad, la arquitectura y las luces de noche.'],
@@ -34,18 +61,35 @@
     },
   };
   const cubes = PPCubes;
+  const pairs = {
+    voz: [['seda', 65], ['miel', 50]],
+    skate: [['marea', 75], ['dorada', 65]],
+    noche: [['tungsteno', 70], ['neon', 50]],
+  };
+  const demo = new URLSearchParams(location.search).get('prueba');
+  const initialScene = new Map([['retrato', 'voz'], ['exterior', 'skate'], ['noche', 'noche']]).get(demo);
   const looks = {};
+  const fullLook = (key) => looks[key] ??= cubes.grade(key);
+  const withStrength = (key, amount) => key === 'natural' || !amount ? null :
+    cubes.blend(fullLook(key), amount / 100);
   const swatches = $('#color-swatches');
-  for (const key of Object.keys(styles)) {
-    if (key === 'natural') continue;
-    looks[key] = cubes.grade(key);
-    swatches.insertAdjacentHTML('beforeend', '<button data-grade="' + key +
-      '"><canvas aria-hidden="true" width="196" height="96"></canvas><span>' + styles[key][0] + '</span></button>');
+  let collection = 'cine', style = cubes.collections[collection].styles[0];
+  let cam = 'sony', scene = initialScene || 'voz', creative = fullLook(style), pinned = null;
+  for (const [key, group] of Object.entries(cubes.collections)) {
+    groups.insertAdjacentHTML('beforeend', '<button data-collection="' + key + '">' + group.name + '</button>');
   }
-
-  let cam = 'sony', scene = 'voz', style = 'cinema', creative = looks.cinema;
+  function showCollection() {
+    const group = cubes.collections[collection];
+    swatches.setAttribute('aria-label', 'Acabados de ' + group.name);
+    swatches.innerHTML = group.styles.map((key) =>
+      '<button data-grade="' + key + '"><canvas aria-hidden="true" width="196" height="96"></canvas>' +
+      '<span>' + styles[key][0] + '</span></button>').join('');
+  }
+  showCollection();
   let local = null, technical = null, cubeName = '', revision = 0;
   let inView = false, wantsPlay = !reduce.matches, raf = 0, lastTime = -1;
+  // En el ZIP los MP4 están incrustados para que el navegador permita leer sus píxeles.
+  const filePreviewBlocked = () => !local && location.protocol === 'file:' && !globalThis.PPClips;
   const needsCube = () => local && cam !== '709' && !technical;
   const hasStyle = () => style !== 'natural' && +strength.value > 0;
   const state = (attr, value) => {
@@ -75,8 +119,9 @@
     $('#color-help').textContent = (assistant.value === 'codex' ? 'Pega el texto en Codex desde ChatGPT de escritorio.' : 'Pega el texto en Claude Code.') +
       (cam === '709' ? '' : ' Guarda la LUT de cámara junto al video.') +
       (hasStyle() ? ' La descarga opcional incluye solo el estilo sobre Rec.709.' : '') +
-      ' Usa Pixel Pop Video 0.3.6 o posterior.';
+      ' Usa Pixel Pop Video 0.3.7 o posterior.';
     download.hidden = !hasStyle();
+    download.textContent = 'Descargar LUT · ' + styles[style][0] + ' ' + strength.value + ' % ↓';
   }
   assistant.value = platform;
   assistant.onchange = () => install(assistant.value);
@@ -100,46 +145,38 @@
     const position = +wipe.value;
     stage.style.setProperty('--divider', position + '%');
     $('#before-name').hidden = position < 18 && !needsCube();
-    $('#after-name').hidden = !!needsCube() || position > 79;
-    wipe.setAttribute('aria-valuetext', position + ' % original y ' + (100 - position) + ' % resultado');
+    $('#after-name').hidden = !!needsCube() || filePreviewBlocked() || position > 79;
+    wipe.setAttribute('aria-valuetext', position + ' % ' + $('#before-name').textContent +
+      ' y ' + (100 - position) + ' % ' + $('#after-name').textContent);
   }
   wipe.oninput = separator;
 
-  // Las miniaturas muestran los seis acabados al 100 % en el mismo fotograma.
-  // En file:// el navegador puede bloquear la lectura de píxeles entre archivos.
-  const cssFallback = {
-    cinema: 'contrast(1.14) saturate(.82) brightness(.97)',
-    warm: 'sepia(.18) saturate(1.18) hue-rotate(-6deg) contrast(1.05) brightness(1.02)',
-    cool: 'saturate(.92) hue-rotate(8deg) contrast(1.06) brightness(1.02)',
-    vivid: 'saturate(1.35) contrast(1.08)', vintage: 'sepia(.38) contrast(.9) saturate(.85) brightness(1.06)',
-    bw: 'grayscale(1) contrast(1.18) brightness(1.03)', natural: 'none',
-  };
-  function draw(target, look, cube, thumb) {
-    const {width: w, height: h} = target.canvas;
+  // Normaliza una sola vez el mismo fotograma para ambos lados del comparador.
+  function frameAt(target, anchor) {
+    const { width: w, height: h } = target.canvas;
     const vw = video.videoWidth, vh = video.videoHeight;
     const scale = Math.max(w / vw, h / vh);
-    const rect = [(w - vw * scale) / 2, (h - vh * scale) * (thumb ? .33 : .5), vw * scale, vh * scale];
-    target.drawImage(video, ...rect);
-    if (!local && location.protocol === 'file:') {
-      target.save();
-      target.filter = cssFallback[look];
-      target.globalAlpha = thumb ? 1 : +strength.value / 100;
-      target.drawImage(video, ...rect);
-      target.restore();
-    } else if (technical || cube) {
-      const frame = target.getImageData(0, 0, w, h);
-      if (technical) cubes.apply(technical, frame.data);
-      if (cube) cubes.apply(cube, frame.data);
-      target.putImageData(frame, 0, 0);
-    }
+    target.drawImage(video, (w - vw * scale) / 2, (h - vh * scale) * anchor, vw * scale, vh * scale);
+    const frame = target.getImageData(0, 0, w, h);
+    if (technical) cubes.apply(technical, frame.data);
+    return frame;
+  }
+  function render(target, frame, lut, copy) {
+    const image = copy && lut ? new ImageData(frame.data.slice(), frame.width, frame.height) : frame;
+    if (lut) cubes.apply(lut, image.data);
+    target.putImageData(image, 0, 0);
   }
   function paint(thumbs = false) {
     if (video.readyState < 2 || !video.videoWidth) return;
-    if (!needsCube()) {
-      draw(ctx, style, creative, false);
-      if (thumbs) for (const btn of $$('button', swatches)) {
-        const key = btn.dataset.grade;
-        draw($('canvas', btn).getContext('2d', { willReadFrequently: true }), key, looks[key], true);
+    if (!needsCube() && !filePreviewBlocked()) {
+      const frame = frameAt(ctx, .5);
+      if (pinned) render(leftCtx, frame, pinned.cube, true);
+      render(ctx, frame, creative, false);
+      if (thumbs) {
+        const small = frameAt($('canvas', swatches).getContext('2d', { willReadFrequently: true }), .33);
+        for (const btn of $$('button', swatches)) {
+          render($('canvas', btn).getContext('2d'), small, fullLook(btn.dataset.grade), true);
+        }
       }
       canvas.hidden = false;
     }
@@ -174,8 +211,8 @@
   };
   video.onloadedmetadata = () => {
     const scale = Math.min(1, 810 / Math.max(video.videoWidth, video.videoHeight));
-    canvas.width = Math.round(video.videoWidth * scale);
-    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.width = reference.width = Math.round(video.videoWidth * scale);
+    canvas.height = reference.height = Math.round(video.videoHeight * scale);
     timeline.max = Number.isFinite(video.duration) ? video.duration : 0;
   };
   video.onloadeddata = () => { paint(true); playback(); };
@@ -191,20 +228,38 @@
   new MutationObserver(playback).observe(dialog, { attributes: true, attributeFilter: ['open'] });
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    if (inView && !video.getAttribute('src')) loadClip();
-    else playback();
+    if (inView && !video.getAttribute('src')) {
+      loadClip();
+      if (initialScene && !filePreviewBlocked()) suggestPair();
+    } else playback();
   }).observe(stage);
 
   function display() {
-    const pending = !!needsCube();
+    const pending = !!needsCube() || filePreviewBlocked();
     const camera = cameras[cam];
     state('cam', cam);
+    state('collection', collection);
     state('grade', style);
     state('scene', local ? '' : scene);
     $('#open-clip').setAttribute('aria-pressed', String(!!local));
     stage.className = local ? 'local' : cam;
-    $('#before-name').textContent = local ? 'Original' : camera.tag + (cam === '709' ? '' : ' · Demo');
-    $('#after-name').textContent = hasStyle() ? styles[style][0] : 'Rec.709';
+    const result = hasStyle() ? styles[style][0] : 'Rec.709';
+    const original = local ? 'Original' : camera.tag + (cam === '709' ? '' : ' · Demo');
+    $('#before-name').textContent = pinned ? 'A · ' + pinned.name : original;
+    $('#after-name').textContent = pinned ? 'B · ' + result : result;
+    reference.hidden = !pinned || pending;
+    pin.disabled = pending;
+    swap.hidden = !pinned;
+    suggest.hidden = !!local || !!pinned || pending;
+    const [[a], [b]] = pairs[scene];
+    suggest.textContent = 'Comparar ' + styles[a][0] + ' y ' + styles[b][0] + ' ⇄';
+    pin.setAttribute('aria-pressed', String(!!pinned));
+    $('span', pin).textContent = pinned ? 'Quitar referencia' : 'Fijar a la izquierda';
+    $('#pin-note').textContent = pinned
+      ? 'Izquierda fija · ' + pinned.name + (pinned.cube ? ' al ' + pinned.amount + ' %' : '') + '. Elige otro acabado para la derecha.'
+      : pending ? 'La comparación estará disponible cuando se vea la corrección.'
+        : 'Fija el acabado actual y prueba otro a la derecha.';
+    wipe.setAttribute('aria-label', pinned ? 'Comparar los acabados A y B' : 'Comparar el original y el resultado');
     $('#camera-note').textContent = camera.help;
     $('#technical').hidden = cam === '709';
     $('#sony-gamut').hidden = cam !== 'sony';
@@ -218,11 +273,15 @@
       ? 'LUT activa · ' + cubeName
       : 'Elige el archivo .cube 3D que convierte tu perfil a Rec.709. Si viene en un ZIP, descomprímelo antes.';
     $('#lut-state').classList.remove('error');
-    $('#scene-note').textContent = local
-      ? (pending ? 'Solo se ve el original. Abre la LUT de tu cámara para comparar.' : 'Arrastra la línea para comparar.') +
-        ' Tu video y tu LUT se quedan en este dispositivo.'
-      : cam === '709' ? 'Arrastra la línea para ver el efecto del estilo sobre el video en color.'
-        : 'Arrastra la línea. El lado izquierdo simula una toma plana. A la derecha ves la base en color con el estilo elegido.';
+    const hint = pinned ? 'A · ' + pinned.name + (pinned.cube ? ' al ' + pinned.amount + ' %' : '') +
+      ' frente a B · ' + result + (hasStyle() ? ' al ' + strength.value + ' %' : '') +
+      '. La descarga y la instrucción usan el lado derecho (B).'
+      : pending ? 'Solo se ve el original. Abre la LUT de tu cámara para comparar.'
+      : local || cam === '709' ? 'Arrastra la línea para comparar el original con el resultado.'
+      : 'Arrastra la línea. A la izquierda se simula una toma plana. A la derecha ves el color con el acabado elegido.';
+    $('#scene-note').textContent = hint + (local ? ' Tu video y tu LUT se quedan en este dispositivo.' : '');
+    if (filePreviewBlocked()) $('#scene-note').innerHTML =
+      'Para comparar, abre un archivo con «Mi video» o usa las <a class="color-shortcut" href="https://criqui-tech.github.io/pixel-pop-studio/#color">muestras en línea ↗</a>.';
     canvas.hidden = pending;
     wipe.hidden = pending;
     $('.color-split', lab).hidden = pending;
@@ -237,6 +296,7 @@
   }
   function clearTechnical() {
     revision++;
+    pinned = null;
     technical = null;
     cubeName = '';
     $('#own-cube').value = '';
@@ -248,7 +308,7 @@
     wantsPlay = !local && !reduce.matches;
     video.pause();
     video.poster = local ? '' : 'assets/' + scene + '.webp';
-    video.src = local || 'assets/color/' + scene + '.mp4';
+    video.src = local || globalThis.PPClips?.[scene] || 'assets/color/' + scene + '.mp4';
     video.preload = 'auto';
     video.load();
     $('#color-error').textContent = '';
@@ -305,16 +365,55 @@
       $('#lut-state').textContent = err.message;
     }
   };
-  $$('[data-grade]', lab).forEach((b) => b.onclick = () => {
-    style = b.dataset.grade;
-    if (+strength.value === 0) strength.value = '100';
-    setGrade();
-  });
-  function setGrade() {
-    creative = !hasStyle() ? null : +strength.value === 100 ? looks[style] : cubes.grade(style, strength.value / 100);
+  function snapshot(key, amount) {
+    const cube = withStrength(key, amount);
+    return { key, amount, cube, name: cube ? styles[key][0] : 'Rec.709' };
+  }
+  function selectRight(key, amount) {
+    style = key;
+    strength.value = String(amount);
+    const next = Object.keys(cubes.collections).find((id) => cubes.collections[id].styles.includes(key));
+    if (next && next !== collection) {
+      collection = next;
+      showCollection();
+    }
+    setGrade(true);
+  }
+  function suggestPair() {
+    const [left, right] = pairs[scene];
+    pinned = snapshot(...left);
+    wipe.value = '50';
+    selectRight(...right);
+  }
+  suggest.onclick = suggestPair;
+  swap.onclick = () => {
+    const previous = pinned;
+    pinned = snapshot(style, +strength.value);
+    selectRight(previous.key, previous.amount);
+  };
+  pin.onclick = () => {
+    pinned = pinned ? null : snapshot(style, +strength.value);
+    wipe.value = '50';
     display();
     paint();
+  };
+  lab.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-grade], [data-collection]');
+    if (!button) return;
+    const next = button.dataset.collection;
+    if (next) {
+      collection = next;
+      showCollection();
+      style = cubes.collections[collection].styles[0];
+    } else style = button.dataset.grade;
+    if (+strength.value === 0) strength.value = '100';
+    setGrade(!!next);
+  });
+  function setGrade(thumbs = false) {
+    creative = withStrength(style, +strength.value);
+    display();
+    paint(thumbs);
   }
-  strength.oninput = setGrade;
+  strength.oninput = () => setGrade();
   display();
 })();

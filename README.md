@@ -454,14 +454,16 @@ Tamaños disponibles (`node plugins/pixel-pop-studio/compose/render.mjs --preset
 |---|---|
 | `/color-auto` | Corrige exposición y balance de blancos |
 | `/color-match` | Copia el color de una imagen de referencia |
-| `/look` | Aplica una LUT de cámara y permite elegir entre cine, cálido, frío, vívido, vintage y blanco y negro |
+| `/look` | Convierte grabaciones Log con tu LUT de cámara y aplica uno de 30 acabados de color |
 | `/film-look` · `/grain` | Look de película completo, o solo grano |
 | `/color-pop` | Persona a color y fondo en blanco y negro |
 
-En el [comparador de color](https://criqui-tech.github.io/pixel-pop-studio/#color) puedes probar seis acabados sobre
-tres muestras o tu propio video. Para Sony S-Log3 y DJI Osmo Pocket 3 D-Log M, elige la conversión adecuada y
-carga tu archivo `.cube`. La [guía de color](docs/GUIDE.es.md#corregir-el-color-de-una-grabación-log) explica
-cómo confirmar el perfil y pedir una prueba de tres segundos con Pixel Pop Video 0.3.6.
+En el [comparador de color](https://criqui-tech.github.io/pixel-pop-studio/#color) puedes probar **30 acabados**
+en tres muestras o en tu propio video. Explora Cine, Retrato, Viajes, Noche y Clásicos. Elige un estilo, ajusta
+su intensidad y pulsa **Fijar a la izquierda** para compararlo con otro sobre la misma toma.
+
+La [guía de color](docs/GUIDE.es.md#corregir-el-color-de-una-grabación-log) explica cómo elegir la LUT de cámara
+para Sony S-Log3 o DJI Osmo Pocket 3 D-Log M y pedir una prueba de tres segundos con Pixel Pop Video 0.3.7.
 
 **Transiciones**
 

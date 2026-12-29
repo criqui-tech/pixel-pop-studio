@@ -186,12 +186,31 @@ o noche y arrastra la línea. En las muestras, la parte plana es una simulación
    - **Osmo Pocket 3**. En [Descargas de DJI](https://www.dji.com/osmo-pocket-3/downloads), busca
      **DJI OSMO Pocket 3 D-Log M to Rec.709**. Los archivos «Rec.709 to Color Grading» son acabados creativos.
    - Si ya convertiste el material a **Rec.709**, elige **Ya corregido** para evitar una segunda conversión.
-2. **Prueba un acabado.** Pulsa **Solo corrección** para revisar el color de base. Compara, por ejemplo,
-   Cálido al 65 % en un retrato con Vívido al 50 % en exteriores. La LUT creativa descargable contiene solo
-   el estilo sobre Rec.709 con la intensidad elegida. Si usas esa descarga, aplícala al 100 % una sola vez.
-3. **Copia la instrucción** y pégala en Claude o en un chat local de Codex en ChatGPT de escritorio. Abre la
-   carpeta donde guardaste el video y la LUT. Actualiza Pixel Pop Video a la versión **0.3.6** o posterior.
-   El asistente prepara una muestra de tres segundos antes de exportar una copia completa.
+2. **Elige un acabado.** Pulsa **Solo corrección** para revisar el color de base. Después explora los 30 estilos
+   de Pixel Pop en cinco grupos.
+
+   | Grupo | Acabados |
+   |---|---|
+   | Cine | Marea, Duna, Titanio, Negativo 35, Cobalto, Plata |
+   | Retrato | Seda, Miel, Pétalo, Editorial, Latte, Marfil |
+   | Viajes | Laguna, Hora dorada, Olivo, Postal, Glaciar, Terracota |
+   | Noche | Neón, Tungsteno, Jade, Medianoche, Sodio, Ultravioleta |
+   | Clásicos | Cine, Cálido, Frío, Vívido, Vintage, Blanco y negro |
+
+3. **Compara dos opciones.** En un retrato, prueba **Seda** al 65 % y pulsa **Fijar a la izquierda**. Elige
+   **Miel** al 50 % y arrastra la línea sobre el rostro. Fíjate en la piel y las sombras. La izquierda mantiene
+   el primer estilo y su intensidad. La instrucción y la descarga usan el lado derecho. Si te gusta más la
+   opción de la izquierda, pulsa **Intercambiar lados**.
+4. **Selecciona el acabado que prefieras** y copia la instrucción en Claude o en un chat local de Codex en
+   ChatGPT de escritorio. Abre la carpeta donde guardaste el video y la LUT de cámara. Con Pixel Pop Video
+   **0.3.7** o posterior, el asistente puede preparar una muestra de tres segundos antes de exportar una copia completa.
+
+Prueba las comparaciones de [retrato](https://criqui-tech.github.io/pixel-pop-studio/?prueba=retrato#color),
+[exterior](https://criqui-tech.github.io/pixel-pop-studio/?prueba=exterior#color) y
+[noche](https://criqui-tech.github.io/pixel-pop-studio/?prueba=noche#color).
+
+También puedes descargar la LUT creativa del estilo seleccionado. Aplícala una sola vez al 100 % sobre el video
+en Rec.709. La descarga ya incluye la intensidad elegida.
 
 Si tu navegador no reproduce el original, prueba una copia en MP4 con H.264 o pide la muestra al asistente.
 Para comparar dos cámaras, corrige cada grabación por separado y usa el mismo acabado en las dos.

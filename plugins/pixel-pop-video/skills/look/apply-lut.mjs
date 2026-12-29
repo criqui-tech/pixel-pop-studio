@@ -1,4 +1,4 @@
-/** Pixel Pop Video 0.3.6 · one local FFmpeg pass, camera transform before the creative grade. */
+/** Pixel Pop Video 0.3.7 · one local FFmpeg pass, camera transform before the creative grade. */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,8 @@ import './cubes.js';
 const { parse, grade, serialize } = globalThis.PPCubes;
 const usage = [
   'node apply-lut.mjs ORIGINAL SALIDA.mp4 [--technical cámara.cube] [--creative estilo.cube | --style NOMBRE [--intensity 0..1]] [--preview]',
-  'Estilos: warm, cool, cinema, bw, vintage, vivid. La muestra dura hasta tres segundos.',
+  'Elige uno de los 30 acabados para todo el clip. Con --preview obtienes hasta tres segundos de muestra.',
+  ...Object.values(globalThis.PPCubes.collections).map(({ name, styles }) => name.padEnd(11) + styles.join(', ')),
 ].join('\n');
 
 function readCube(filename) {

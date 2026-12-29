@@ -107,12 +107,19 @@ try {
   look(src, 'download.mp4', '--technical', tech, '--creative', 'mono.cube');
   assert.deepEqual(rgb('download.mp4'), gray);
 
+  // La misma intensidad debe quedar incorporada en el .cube que se descarga.
+  write('marea.cube', serialize(grade('marea', 0.65)));
+  look(src, 'marea.mp4', '--technical', tech, '--style', 'marea', '--intensity', '0.65', '--preview');
+  look(src, 'marea-lut.mp4', '--technical', tech, '--creative', 'marea.cube', '--preview');
+  assert.deepEqual(rgb('marea.mp4'), rgb('marea-lut.mp4'));
+
   invalid(src, src, '--technical', tech);
   invalid(src, 'prueba.mp4', '--creative', art);
   invalid(src, 'bad.mp4', '--technical', 'invalid.cube');
   invalid(src, 'bad.mp4', '--technical', art, '--creative', art);
   invalid(src, 'bad.mp4', '--style', 'warm', '--creative', art);
   invalid(src, 'bad.mp4', '--style', 'cinema', '--intensity', '2');
+  invalid(src, 'bad.mp4', '--style', 'inexistente');
   invalid(src, 'bad.mp4', '--creative', art, '--intensity', '0.5');
   invalid(src, 'bad.mp4');
   assert.ok(!fs.existsSync(path.join(cwd, 'bad.mp4')));

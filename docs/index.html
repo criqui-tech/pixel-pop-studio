@@ -12,15 +12,15 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/duo.webp" as="image" />
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="assets/color/studio.css" />
+    <link rel="stylesheet" href="assets/color/studio.css?v=0.3.7" />
     <script src="catalogo.js" defer></script>
-    <script src="detalles.js" defer></script>
+    <script src="detalles.js?v=0.3.7" defer></script>
     <script src="casos-creativos.js" defer></script>
-    <script src="casos-video.js" defer></script>
+    <script src="casos-video.js?v=0.3.7" defer></script>
     <script src="tareas.js" defer></script>
-    <script src="app.js" defer></script>
-    <script src="assets/color/cubes.js" defer></script>
-    <script src="assets/color/studio.js" defer></script>
+    <script src="app.js?v=0.3.7" defer></script>
+    <script src="assets/color/cubes.js?v=0.3.7" defer></script>
+    <script src="assets/color/studio.js?v=0.3.7" defer></script>
   </head>
   <body>
     <a class="skip" href="#empezar">Saltar a los ejemplos</a>
@@ -191,10 +191,10 @@
         <div class="wrap">
           <div class="heading">
             <div>
-              <p class="eyebrow"><span aria-hidden="true"></span> Pixel Pop Video · Plantillas de color</p>
+              <p class="eyebrow"><span aria-hidden="true"></span> Pixel Pop Video · 30 acabados de color</p>
               <h2 id="color-title">Del Log <em>al color</em></h2>
             </div>
-            <p>¿Tu video se ve gris? Una LUT de cámara recupera el contraste y el color. Después puedes darle tu estilo.</p>
+            <p>¿Grabaste en Log y tu video se ve gris? Recupera el color con la LUT de tu cámara. Después compara dos acabados en la misma toma.</p>
           </div>
           <div class="color-grid">
             <div class="color-preview">
@@ -208,7 +208,8 @@
               <div id="color-stage" style="--divider: 42%">
                 <video id="color-clip" muted playsinline loop preload="none" poster="assets/voz.webp"
                   aria-label="Muestra de color sin sonido"></video>
-                <canvas id="graded" aria-hidden="true"></canvas>
+                <canvas id="grade-a" aria-hidden="true" hidden></canvas>
+                <canvas id="graded" aria-hidden="true" hidden></canvas>
                 <div class="color-tags" aria-hidden="true">
                   <span id="before-name"></span><span id="after-name"></span>
                 </div>
@@ -225,6 +226,7 @@
                 <span id="color-position">0:00</span>
               </div>
               <p class="color-note" id="scene-note"></p>
+              <button class="color-shortcut" id="suggest-grades">Comparar dos sugerencias ↗</button>
               <p class="color-warning" role="alert" id="color-error"></p>
             </div>
             <div class="color-options">
@@ -255,12 +257,23 @@
                 <h3><em>02</em> Elige el acabado</h3>
                 <button data-grade="natural" aria-pressed="false">Solo corrección</button>
               </div>
+              <div id="color-collections" role="group" aria-label="Colecciones de acabados"></div>
               <div id="color-swatches" role="group" aria-label="Estilos de Pixel Pop"></div>
               <p id="style-note" aria-live="polite"></p>
               <label class="color-power">Intensidad
                 <input type="range" id="strength" min="0" max="100" step="5" value="100" />
                 <output for="strength">100 %</output>
               </label>
+              <div class="color-compare">
+                <button id="pin-grade" aria-pressed="false" aria-describedby="pin-note">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2v20M9 5H3v14h6M15 5h6v14h-6" />
+                  </svg>
+                  <span>Fijar a la izquierda</span>
+                </button>
+                <button id="swap-grades" hidden>Intercambiar lados ⇄</button>
+                <p id="pin-note" class="color-note" role="status"></p>
+              </div>
               <div class="color-actions">
                 <h3><em>03</em> Llévalo a tu video</h3>
                 <label>Instrucción para

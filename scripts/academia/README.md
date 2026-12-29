@@ -1,12 +1,16 @@
 # Sitio y tutoriales de Pixel Pop Studio
 
-Abre [la página principal](../../docs/index.html) en el navegador o ejecuta desde la raíz del repositorio lo siguiente.
+Para probar la web completa, ejecuta desde la raíz del repositorio lo siguiente.
 
 ```bash
 node scripts/academia/preview.cjs
 ```
 
 Visita [la vista previa](http://127.0.0.1:4173/pixel-pop-studio/) y prueba [el ejemplo del precio](http://127.0.0.1:4173/pixel-pop-studio/#herramienta/price-pop). Puedes detener el servidor con Ctrl+C. La web usa rutas relativas, plantillas de texto y reproductores que cargan los videos al usarlos. Los campos editados no se guardan en la URL y la página no envía archivos ni peticiones de generación.
+
+Para abrirla sin servidor, ejecuta `node scripts/academia/empaquetar-web.cjs`. Descomprime
+`dist/pixel-pop-studio-web.zip` y abre su `index.html`. El ZIP incrusta las tres muestras de color para que
+el navegador permita leer sus píxeles al abrir la página desde el disco.
 
 ## Publicar en GitHub Pages
 
@@ -46,9 +50,13 @@ y los movimientos de cámara de Pixel Pop. Copia los tres MP4 de la carpeta de s
 El lado plano de las muestras es ilustrativo. El navegador procesa un clip local Log únicamente al cargar su LUT técnica.
 Las LUTs de los fabricantes se obtienen desde los enlaces de la guía y no se distribuyen en el sitio.
 
-La página y el complemento `look` usan copias idénticas de `cubes.js`. Los archivos de estilo se generan en el
-navegador en formato 3D de 33 puntos por eje, con la intensidad incorporada. Reproducen los cambios de color del
-motor. Efectos espaciales como las viñetas quedan fuera de una tabla de color. La vista previa del navegador es
+El comparador tiene cinco grupos de seis estilos. **Fijar a la izquierda** mantiene el acabado y su intensidad
+para compararlos con otra selección. En Pixel Pop Video 0.3.7, `apply-lut.mjs` aplica cualquiera de los 30
+acabados a un clip completo. Las capas de duración limitada del motor admiten los seis Clásicos.
+
+La página y el complemento `look` usan copias idénticas de `cubes.js`. El navegador genera una LUT 3D por
+descarga con 33 puntos por eje y la intensidad incorporada. Efectos espaciales como las viñetas quedan
+fuera de una tabla de color. La vista previa del navegador es
 de 8 bits y puede diferir del render final de FFmpeg por el decodificador y la gestión del color.
 
 Para validar, ejecuta `node scripts/academia/probar-cubes.cjs` y `node scripts/academia/probar-look.mjs`.

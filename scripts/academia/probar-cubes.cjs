@@ -8,7 +8,7 @@ assert.deepEqual(
   readFileSync(require.resolve('../../plugins/pixel-pop-video/skills/look/cubes.js')),
   'El plugin y la página deben utilizar el mismo archivo cubes.js',
 );
-const { parse, grade, serialize, apply } = cubes;
+const { parse, grade, serialize, apply, collections } = cubes;
 assert.equal(cubes, globalThis.PPCubes);
 
 const identity = ['0 0 0', '1 0 0', '0 1 0', '1 1 0', '0 0 1', '1 0 1', '0 1 1', '1 1 1'].join('\n');
@@ -82,21 +82,44 @@ const fixture = {
   vivid: [231, 138, 93, 69, 77, 253],
 };
 assert.deepEqual(Object.keys(css), Object.keys(fixture));
+assert.deepEqual(Object.keys(collections).sort(), ['cine', 'clasicos', 'noche', 'retrato', 'viajes']);
+for (const { name, styles } of Object.values(collections)) {
+  assert.ok(name.trim());
+  assert.equal(styles.length, 6, name);
+}
+assert.deepEqual([...collections.clasicos.styles].sort(), Object.keys(css).sort());
+const all = Object.values(collections).flatMap(({ styles }) => styles);
+assert.equal(new Set(all).size, 30);
+assert.ok(!all.includes('natural'));
+
+// Comprueba tanto el espacio de color completo como una paleta compartida en 8 bits.
+const palette = [];
+for (let r = 0; r <= 255; r += 51)
+  for (let g = 0; g <= 255; g += 51) for (let b = 0; b <= 255; b += 51) palette.push(r, g, b, 255);
+const signatures = new Set([palette.join(',')]);
 const sample = [205, 141, 110, 255, 78, 83, 205, 255];
-for (const [name, expected] of Object.entries(fixture)) {
+for (const name of all) {
   const lut = grade(name);
   assert.equal(lut.size, 33);
-  assert.deepEqual(transform(grade(name, 0), ...sample), sample);
-  const result = transform(lut, ...sample);
-  assert.deepEqual(
-    result.filter((_, i) => i % 4 !== 3),
-    expected,
-  );
-  assert.deepEqual(transform(parse(serialize(lut, name)), ...sample), result);
-  const half = transform(grade(name, 0.5), ...sample);
-  half.forEach((v, i) => assert.ok(Math.abs(v - (result[i] + sample[i]) / 2) <= 1));
+  assert.ok(lut.data.every((v) => v >= 0 && v <= 1), name + ' fuera de rango');
+  const full = transform(lut, ...palette);
+  assert.deepEqual(transform(grade(name), ...palette), full, name + ' no se puede reproducir');
+  assert.ok(!signatures.has(full.join(',')), name + ' duplica otro acabado o la identidad');
+  signatures.add(full.join(','));
+  assert.deepEqual(transform(grade(name, 0), ...palette), palette);
+  const half = transform(grade(name, 0.5), ...palette);
+  half.forEach((v, i) => assert.ok(Math.abs(v - (full[i] + palette[i]) / 2) <= 1, name));
+  // Conserva la precisión del archivo descargado sin depender del redondeo de vídeo.
+  const parsed = parse(serialize(lut, name));
+  assert.equal(parsed.size, lut.size);
+  assert.ok(parsed.data.every((v, i) => Math.abs(lut.data[i] - v) < 1e-6), name);
+  if (fixture[name]) {
+    const result = transform(lut, ...sample);
+    assert.deepEqual(result.filter((_, i) => i % 4 !== 3), fixture[name]);
+    assert.deepEqual(transform(parsed, ...sample), result);
+  }
 }
-console.log('LUTs correctas. Seis estilos, intensidad, exportación, RGB, alfa, dominios y archivos inválidos.');
+console.log('LUTs correctas. 30 estilos, 5 colecciones, intensidad, exportación, RGB, alfa y dominios.');
 
 async function compareBrowser() {
   const { chromium } = require(
@@ -105,9 +128,7 @@ async function compareBrowser() {
   const browser = await chromium.launch({ executablePath: process.env.PIXELPOP_CHROME });
   try {
     const page = await browser.newPage();
-    const pixels = [...sample];
-    for (let r = 0; r <= 255; r += 51)
-      for (let g = 0; g <= 255; g += 51) for (let b = 0; b <= 255; b += 51) pixels.push(r, g, b, 255);
+    const pixels = [...sample, ...palette];
     const refs = await page.evaluate(
       ({ css, pixels }) => {
         const original = document.createElement('canvas'),

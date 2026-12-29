@@ -8,7 +8,7 @@ const path = require('node:path');
 const { dir, base, server } = require('./preview.cjs');
 const cubes = require('../../docs/assets/color/cubes.js');
 const identity = cubes.serialize(cubes.grade('natural', 1, 2));
-const styles = ['warm', 'cool', 'cinema', 'vivid', 'vintage', 'bw'];
+const { collections } = cubes;
 
 async function test(browser, root, width, height) {
   const errors = [];
@@ -33,7 +33,7 @@ async function test(browser, root, width, height) {
     if (
       (url.startsWith(root) || url.startsWith('blob:' + new URL(root).origin + '/')) &&
       ['GET', 'HEAD'].includes(request.method()) &&
-      !/[?]|mi-toma-privada|mi-lut-privada/.test(url)
+      !/[?]|mi-toma-privada|mi-lut-privada/.test(url.replace(/\?v=\d+\.\d+\.\d+$/, ''))
     )
       return route.continue();
     errors.push(request.method() + ' ' + url);
@@ -41,7 +41,10 @@ async function test(browser, root, width, height) {
   });
   const click = (selector) => page.locator(selector).click();
   const cam = (name) => click('[data-cam="' + name + '"]');
+  const collection = (name) => click('[data-collection="' + name + '"]');
   const style = (name) => click('[data-grade="' + name + '"]');
+  const selected = (key) =>
+    page.locator('[data-' + key + '][aria-pressed="true"]').getAttribute('data-' + key);
   const prompt = () => page.textContent('#color-prompt');
   const scene = async (name) => {
     await click('[data-scene="' + name + '"]');
@@ -63,8 +66,20 @@ async function test(browser, root, width, height) {
       await chooser
     ).setFiles({ name, buffer, mimeType: name.endsWith('.mp4') ? 'video/mp4' : 'text/plain' });
   };
-  const sample = () =>
-    page.locator('#graded').evaluate((canvas) => {
+  const checkDownload = async (name, fraction) => {
+    const download = page.waitForEvent('download');
+    await click('#download-grade');
+    const result = await download;
+    const filename = 'PixelPop-Rec709-' + name + '-' + Math.round(100 * fraction) + '.cube';
+    assert.equal(result.suggestedFilename(), filename);
+    const parsed = cubes.parse(readFileSync(await result.path(), 'utf8'));
+    const lut = cubes.grade(name, fraction);
+    assert.equal(parsed.size, lut.size);
+    assert.ok(parsed.data.every((v, i) => Math.abs(lut.data[i] - v) < 1e-6));
+    return result;
+  };
+  const sample = (selector = '#graded') =>
+    page.locator(selector).evaluate((canvas) => {
       const target = document.createElement('canvas');
       target.width = target.height = 8;
       const ctx = target.getContext('2d');
@@ -92,6 +107,9 @@ async function test(browser, root, width, height) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => document.querySelector('#color-clip').readyState >= 2);
   assert.equal(await page.getAttribute('#links a[href="#color"]', 'href'), '#color');
+  assert.equal(await selected('collection'), 'cine');
+  assert.equal(await selected('grade'), 'marea');
+  assert.equal(await page.locator('[data-collection]').count(), 5);
   await checkLayout();
   await scene('voz');
   const frames = new Set();
@@ -101,7 +119,7 @@ async function test(browser, root, width, height) {
     const thumbnails = await page
       .locator('#color-swatches canvas')
       .evaluateAll((all) => new Set(all.map((c) => c.toDataURL())).size);
-    assert.equal(thumbnails, styles.length, 'Seis miniaturas distintas por escena');
+    assert.equal(thumbnails, 6, 'Seis miniaturas distintas por escena');
   }
   assert.equal(frames.size, 3, 'Tres muestras distintas');
   await click('#color-play');
@@ -128,13 +146,52 @@ async function test(browser, root, width, height) {
   await click('#color-wipe');
   assert.ok(Math.abs(Number(await page.inputValue('#color-wipe')) - 50) < 4);
   const colors = new Set();
-  for (const name of styles) {
-    await style(name);
-    assert.equal(await page.getAttribute('[data-grade][aria-pressed="true"]', 'data-grade'), name);
-    assert.ok((await prompt()).includes('(' + name + ')'));
-    colors.add((await sample()).join(','));
+  for (const [id, { styles }] of Object.entries(collections)) {
+    await collection(id);
+    assert.equal(await selected('collection'), id);
+    assert.equal(await selected('grade'), styles[0]);
+    const swatches = page.locator('#color-swatches [data-grade]');
+    assert.deepEqual(await swatches.evaluateAll((els) => els.map((el) => el.dataset.grade)), styles);
+    await checkLayout();
+    for (const name of styles) {
+      await style(name);
+      assert.equal(await selected('grade'), name);
+      assert.ok((await prompt()).includes('(' + name + ')'));
+      colors.add((await sample()).join(','));
+    }
   }
-  assert.equal(colors.size, styles.length, 'Seis acabados en el mismo fotograma');
+  assert.equal(colors.size, 30, 'Treinta acabados distintos en el mismo fotograma');
+
+  // La referencia conserva su propia intensidad mientras se explora otra colección.
+  await collection('cine');
+  await page.locator('#strength').press('End');
+  await page.locator('#strength').press('ArrowLeft');
+  const reference = await sample();
+  await click('#pin-grade');
+  assert.equal(await page.isVisible('#grade-a'), true);
+  await collection('retrato');
+  assert.equal(await page.inputValue('#strength'), '95');
+  await page.locator('#strength').press('End');
+  assert.notDeepEqual(await sample(), reference);
+  assert.deepEqual(await sample('#grade-a'), reference);
+  assert.match(await prompt(), /\(seda\) al 100 %/);
+  await checkDownload('seda', 1);
+  await click('#swap-grades');
+  assert.deepEqual(await sample(), reference);
+  assert.equal(await selected('collection'), 'cine');
+  assert.match(await prompt(), /\(marea\) al 95 %/);
+  await checkDownload('marea', 0.95);
+  await click('#swap-grades');
+  assert.equal(await selected('collection'), 'retrato');
+  assert.deepEqual(await sample('#grade-a'), reference);
+  await checkLayout();
+  await click('#pin-grade');
+  assert.equal(await page.isHidden('#grade-a'), true);
+  await click('#pin-grade');
+  await cam('dji');
+  assert.equal(await page.isHidden('#grade-a'), true, 'Cambiar de cámara descarta la referencia');
+  await cam('sony');
+  await collection('clasicos');
   await style('warm');
   await page.locator('#strength').press('Home');
   assert.equal(await page.isVisible('#download-grade'), false);
@@ -150,14 +207,7 @@ async function test(browser, root, width, height) {
   assert.equal(fraction, 0.95);
   assert.notDeepEqual(await sample(), full);
   assert.match(await prompt(), /95 %/);
-  const download = page.waitForEvent('download');
-  await click('#download-grade');
-  const result = await download;
-  assert.match(result.suggestedFilename(), /Rec709-warm-95\.cube$/);
-  const parsed = cubes.parse(readFileSync(await result.path(), 'utf8'));
-  const lut = cubes.grade('warm', fraction);
-  assert.equal(parsed.size, lut.size);
-  assert.ok(parsed.data.every((v, i) => Math.abs(lut.data[i] - v) < 1e-6));
+  const result = await checkDownload('warm', fraction);
 
   await cam('sony');
   assert.match(await prompt(), /^\/look .*S-Log3.*confirmar/);
@@ -254,18 +304,23 @@ async function test(browser, root, width, height) {
   assert.equal(await page.isVisible('#choose-cube'), false);
   assert.equal(await page.getAttribute('#open-clip', 'aria-pressed'), 'false');
   assert.doesNotMatch(await prompt(), /mi-toma-privada|mi-lut-privada/);
-  for (const search of ['LUT Sony', 'Osmo Pocket 3', 'D-Log M', 'S-Log3']) {
+  await click('#suggest-grades');
+  assert.equal(await selected('grade'), 'neon');
+  assert.equal(await page.inputValue('#strength'), '50');
+  assert.match(await page.textContent('#before-name'), /Tungsteno/);
+  await checkLayout();
+  for (const search of ['LUT Sony', 'Osmo Pocket 3', 'D-Log M', 'S-Log3', 'LUT Neón', 'Hora dorada']) {
     await page.fill('#query', search);
     await page.locator('.tool[data-id="look"]').waitFor();
   }
   await click('.tool[data-id="look"]');
-  await click('.color-shortcut');
+  await click('#viewer .color-shortcut');
   await page.waitForSelector('#viewer', { state: 'hidden' });
   assert.equal(page.url(), root + '#color');
   assert.deepEqual(errors, []);
   console.log(
     width,
-    'px · 3 escenas, 6 estilos, perfiles, intensidad, descarga, asistentes, LUT local y privacidad correctos.',
+    'px · 3 escenas, 30 estilos, comparación A/B, perfiles, intensidad, descarga, asistentes, LUT local y privacidad correctos.',
   );
   await page.close();
 }

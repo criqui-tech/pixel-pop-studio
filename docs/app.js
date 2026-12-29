@@ -229,7 +229,9 @@ const index = new Map(
   tools.map((t) => {
     const info = cases[t.id];
     const colorKeywords = t.id === 'look'
-      ? ' LUT LUTs corrección de color Sony SLog3 S-Log3 S-Gamut3 Cine Osmo Pocket 3 DJI D-Log M DLogM Rec.709 plantillas templates'
+      ? ' LUT LUTs corrección de color Sony SLog3 S-Log3 S-Gamut3 Cine Osmo Pocket 3 DJI D-Log M DLogM Rec.709 plantillas templates' +
+        ' Marea Duna Titanio Negativo 35 Cobalto Plata Seda Miel Pétalo Editorial Latte Marfil Laguna Hora dorada Olivo Postal' +
+        ' Glaciar Terracota Neón Tungsteno Jade Medianoche Sodio Ultravioleta Cálido Frío Vívido Vintage Blanco y negro'
       : '';
     const name = normalize(t.name + ' ' + t.id + colorKeywords);
     const context = normalize(
@@ -842,7 +844,7 @@ function openTool(t) {
     <h2>${t.name}</h2>
     ${compareEffects(t.id)}
     ${['look', 'color-auto', 'color-match', 'film-look'].includes(t.id)
-      ? '<a class="color-shortcut" href="#color">Probar LUTs para Sony y Osmo Pocket 3 ↗</a>' : ''}
+      ? '<a class="color-shortcut" href="#color">Probar 30 acabados para Sony y Osmo Pocket 3 ↗</a>' : ''}
     <p class="why">${esc(info.uso)}</p>
     <div class="observe"><b>Fíjate en el video</b><p>${esc(info.fijate)}</p></div>
     ${estimate ? '<p class="budget"><b>Solo presupuesto · espera tu aprobación</b><br>' + esc(t.sample.replaceAll('~', ' · ')) + '</p>' : ''}

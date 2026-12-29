@@ -88,7 +88,7 @@ if (existsSync(manual)) {
 }
 for (const page of ['index.html', 'sistema.html', 'style.css']) {
   for (const [, asset] of text(page).matchAll(/(?:src="|href="|url\()([^"#:)]+)(?:\)|")/g)) {
-    assert.ok(existsSync(file(asset)), page + ' → ' + asset);
+    assert.ok(existsSync(file(asset.split('?')[0])), page + ' → ' + asset);
   }
 }
 require('node:vm').createScript(text('app.js'), { filename: 'app.js' });

@@ -718,15 +718,14 @@ Cada efecto es un comando, y todos se pueden combinar en un mismo video. Lo que 
 
 #### `/look`
 
-- **Qué hace:** desde Pixel Pop Video 0.3.6 permite usar una LUT de cámara local y un acabado creativo en todo el clip.
-  También puedes elegir cálido, frío, cine, blanco y negro, vintage o vívido en todo el video o en un tramo.
-- [Compara los estilos y descarga una LUT creativa para Rec.709](https://criqui-tech.github.io/pixel-pop-studio/#color).
-- **Cuándo usarlo:** para darle estilo al video, o para marcar un momento (un recuerdo en blanco y negro).
-- **Cómo pedirlo:** nombra el look o descríbelo ("más cálido", "tipo película", "retro").
-- **Ejemplos:**
-  - `/look cine en todo el video`
-  - `/look Convierte mi Sony S-Log3 en S-Gamut3.Cine a Rec.709 con mi LUT técnica. Prueba Cine al 70 % durante tres segundos.`
-  - `/look Usa la LUT D-Log M a Rec.709 de mi Osmo Pocket 3. Aplica Cálido al 60 % y enséñame una muestra.`
+- Con **Pixel Pop Video 0.3.7** puedes elegir entre 30 acabados para todo el clip. Hay 24 nuevos en Cine,
+  Retrato, Viajes y Noche. Los seis Clásicos también funcionan en un tramo concreto.
+- [Compara dos acabados y descarga el elegido para Rec.709](https://criqui-tech.github.io/pixel-pop-studio/#color).
+  Indica el nombre y la intensidad. Si grabaste en Log, guarda la LUT técnica de tu cámara junto al video.
+- Puedes pedir una prueba con instrucciones como estas.
+  - `/look Mi entrevista ya está en Rec.709. Compara Seda al 65 % y Editorial al 50 % en dos muestras de tres segundos.`
+  - `/look Convierte mi Sony S-Log3 en S-Gamut3.Cine a Rec.709 con mi LUT técnica. Prueba Marea al 70 % durante tres segundos.`
+  - `/look Usa la LUT D-Log M a Rec.709 de mi Osmo Pocket 3. Aplica Hora dorada al 60 % y enséñame una muestra.`
   - `/look blanco y negro solo cuando hablo de cómo empezamos`
 
 #### `/film-look`

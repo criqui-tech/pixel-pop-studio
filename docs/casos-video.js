@@ -412,8 +412,8 @@ const casosVideo = {
     uso: 'Convierte un retrato actual en una imagen con aire de otra época.',
     fijate: 'El acabado antiguo suaviza los colores y reduce la intensidad del verde de las gafas.',
     variantes: [
-      ['Invierno', 'montana.mp4', 'frío con azules suaves'],
-      ['Documental', 'archivo.mp4', 'en blanco y negro'],
+      ['Invierno', 'montana.mp4', 'Glaciar al 60 % sobre el video ya corregido a Rec.709'],
+      ['Documental', 'archivo.mp4', 'Plata al 100 % sobre el video ya corregido a Rec.709'],
     ],
   },
   'film-look': {
