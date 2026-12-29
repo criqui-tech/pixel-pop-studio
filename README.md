@@ -1,6 +1,6 @@
 # Pixel Pop Studio
 
-[Ver la web de Pixel Pop Studio](https://criqui-tech.github.io/pixel-pop-studio/) · [Probar los ejemplos paso a paso](https://criqui-tech.github.io/pixel-pop-studio/#empezar) · [Explorar las 124 herramientas](https://criqui-tech.github.io/pixel-pop-studio/#herramientas)
+[Ver la web de Pixel Pop Studio](https://criqui-tech.github.io/pixel-pop-studio/) · [Probar los ejemplos paso a paso](https://criqui-tech.github.io/pixel-pop-studio/#empezar) · [Comparar LUTs](https://criqui-tech.github.io/pixel-pop-studio/#color) · [Explorar las 124 herramientas](https://criqui-tech.github.io/pixel-pop-studio/#herramientas)
 
 Con Pixel Pop Studio puedes **crear contenido para redes** en [ChatGPT de escritorio con Codex](#44-codex-openai)
 o en [Claude](#41-app-de-claude-mac-o-windows). Puedes investigar ideas, planear publicaciones, escribir guiones,
@@ -454,9 +454,14 @@ Tamaños disponibles (`node plugins/pixel-pop-studio/compose/render.mjs --preset
 |---|---|
 | `/color-auto` | Corrige exposición y balance de blancos |
 | `/color-match` | Copia el color de una imagen de referencia |
-| `/look` | Looks: cálido, frío, cine, blanco y negro, vintage, vívido |
+| `/look` | Aplica una LUT de cámara y permite elegir entre cine, cálido, frío, vívido, vintage y blanco y negro |
 | `/film-look` · `/grain` | Look de película completo, o solo grano |
 | `/color-pop` | Persona a color y fondo en blanco y negro |
+
+En el [comparador de color](https://criqui-tech.github.io/pixel-pop-studio/#color) puedes probar seis acabados sobre
+tres muestras o tu propio video. Para Sony S-Log3 y DJI Osmo Pocket 3 D-Log M, elige la conversión adecuada y
+carga tu archivo `.cube`. La [guía de color](docs/GUIDE.es.md#corregir-el-color-de-una-grabación-log) explica
+cómo confirmar el perfil y pedir una prueba de tres segundos con Pixel Pop Video 0.3.6.
 
 **Transiciones**
 

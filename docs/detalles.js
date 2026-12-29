@@ -73,7 +73,7 @@ const details = {
   'color-auto':
     'Corrige automáticamente la exposición y el balance de blancos de un video oscuro, amarillento o azulado.',
   'color-match': 'Usa una imagen de referencia para dar a tu video el mismo tono y ambiente.',
-  look: 'Aplica un look de color: cálido, frío, cine, blanco y negro, vintage o vívido, en todo el video o en un tramo.',
+  look: 'Convierte a Rec.709 con tu LUT de cámara y prueba seis estilos de color. Si el video ya está corregido, puedes aplicar solo el estilo.',
   'film-look':
     'Look de película completo: color de cine, halo en las luces, leve vaivén de la imagen, grano, viñeta y barras negras.',
   grain: 'Agrega grano de película para dar textura análoga o de cine.',

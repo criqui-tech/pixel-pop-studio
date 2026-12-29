@@ -113,10 +113,10 @@ server.listen(0, '127.0.0.1', async () => {
     await p.click('.variants button:nth-child(2)');
     assert.match(await p.textContent('#instruction'), /Corte y peinado/);
     await p.fill('.form input', 'Té de mango');
-    await p.click('.wide');
+    await p.click('#viewer .wide');
     assert.match(await p.evaluate(() => navigator.clipboard.readText()), /^\$price-pop .*Té de mango/);
     await p.fill('.form input', '');
-    assert.equal(await p.locator('.wide').isDisabled(), true);
+    assert.equal(await p.locator('#viewer .wide').isDisabled(), true);
     await p.keyboard.press('Escape');
     await p.fill('#query', 'Subtitulos');
     console.log('Búsqueda', await p.textContent('#count'));

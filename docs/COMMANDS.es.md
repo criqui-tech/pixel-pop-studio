@@ -718,11 +718,15 @@ Cada efecto es un comando, y todos se pueden combinar en un mismo video. Lo que 
 
 #### `/look`
 
-- **Qué hace:** aplica un look de color: cálido, frío, cine, blanco y negro, vintage o vívido, en todo el video o en un tramo.
+- **Qué hace:** desde Pixel Pop Video 0.3.6 permite usar una LUT de cámara local y un acabado creativo en todo el clip.
+  También puedes elegir cálido, frío, cine, blanco y negro, vintage o vívido en todo el video o en un tramo.
+- [Compara los estilos y descarga una LUT creativa para Rec.709](https://criqui-tech.github.io/pixel-pop-studio/#color).
 - **Cuándo usarlo:** para darle estilo al video, o para marcar un momento (un recuerdo en blanco y negro).
 - **Cómo pedirlo:** nombra el look o descríbelo ("más cálido", "tipo película", "retro").
 - **Ejemplos:**
   - `/look cine en todo el video`
+  - `/look Convierte mi Sony S-Log3 en S-Gamut3.Cine a Rec.709 con mi LUT técnica. Prueba Cine al 70 % durante tres segundos.`
+  - `/look Usa la LUT D-Log M a Rec.709 de mi Osmo Pocket 3. Aplica Cálido al 60 % y enséñame una muestra.`
   - `/look blanco y negro solo cuando hablo de cómo empezamos`
 
 #### `/film-look`

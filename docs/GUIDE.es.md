@@ -171,6 +171,31 @@ Antes de generar, Claude te muestra **qué va a crear y cuánto cuesta**. Nada s
 Puntaje y correcciones: gancho en los primeros 3 segundos, una sola llamada a la acción, ortografía, zonas seguras de cada red,
 derechos de autor y fidelidad a tu marca.
 
+### Corregir el color de una grabación Log
+
+Abre el [comparador de Pixel Pop](https://criqui-tech.github.io/pixel-pop-studio/#color). Elige retrato, exterior
+o noche y arrastra la línea. En las muestras, la parte plana es una simulación. Para ver tu grabación, pulsa
+**Mi video**. El navegador procesa el archivo en tu dispositivo.
+
+1. **Elige el perfil con el que grabaste.** Una LUT técnica transforma los colores de tu cámara a Rec.709,
+   el punto de partida para aplicar el estilo. Guarda el archivo `.cube` junto al video y ábrelo en el comparador.
+   - **Sony S-Log3**. Revisa si el ajuste de color era **S-Gamut3.Cine** o **S-Gamut3**. Si tienes dudas,
+     [comprueba el espacio de color con Sony](https://helpguide.sony.net/di-app/cb/v1/en/Content/Color_correction_Rec709.htm).
+     Usa una LUT para esa combinación exacta. El [paquete de Sony](https://www.sony.com/electronics/support/software/00263050)
+     incluye la opción S-Gamut3.Cine con S-Log3. Si viene en ZIP, extrae el archivo antes de abrirlo.
+   - **Osmo Pocket 3**. En [Descargas de DJI](https://www.dji.com/osmo-pocket-3/downloads), busca
+     **DJI OSMO Pocket 3 D-Log M to Rec.709**. Los archivos «Rec.709 to Color Grading» son acabados creativos.
+   - Si ya convertiste el material a **Rec.709**, elige **Ya corregido** para evitar una segunda conversión.
+2. **Prueba un acabado.** Pulsa **Solo corrección** para revisar el color de base. Compara, por ejemplo,
+   Cálido al 65 % en un retrato con Vívido al 50 % en exteriores. La LUT creativa descargable contiene solo
+   el estilo sobre Rec.709 con la intensidad elegida. Si usas esa descarga, aplícala al 100 % una sola vez.
+3. **Copia la instrucción** y pégala en Claude o en un chat local de Codex en ChatGPT de escritorio. Abre la
+   carpeta donde guardaste el video y la LUT. Actualiza Pixel Pop Video a la versión **0.3.6** o posterior.
+   El asistente prepara una muestra de tres segundos antes de exportar una copia completa.
+
+Si tu navegador no reproduce el original, prueba una copia en MP4 con H.264 o pide la muestra al asistente.
+Para comparar dos cámaras, corrige cada grabación por separado y usa el mismo acabado en las dos.
+
 ### Consejos
 - **Da los datos reales**: precios, fechas, direcciones, teléfonos, resultados. Claude **nunca los inventa**; si faltan, te
   los pregunta.

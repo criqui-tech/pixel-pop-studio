@@ -29,7 +29,7 @@
       "name": "pixel-pop-video",
       "source": "./plugins/pixel-pop-video",
       "description": "Professional video editor driven by plain language: effects, transitions, motion graphics, lower thirds, social banners, B-roll, music and SFX, plus AI-generated clips. Edits recorded footage, generated video or both.",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "license": "Apache-2.0",
       "keywords": [
         "video",

@@ -12,12 +12,15 @@
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/duo.webp" as="image" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="assets/color/studio.css" />
     <script src="catalogo.js" defer></script>
     <script src="detalles.js" defer></script>
     <script src="casos-creativos.js" defer></script>
     <script src="casos-video.js" defer></script>
     <script src="tareas.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="assets/color/cubes.js" defer></script>
+    <script src="assets/color/studio.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#empezar">Saltar a los ejemplos</a>
@@ -55,6 +58,7 @@
           <nav id="links" aria-label="Principal">
             <a href="#empezar" class="highlight">Empieza aquí</a>
             <a href="#proyectos">Proyectos</a>
+            <a href="#color">Color y LUTs</a>
             <a href="#herramientas">Herramientas</a>
             <a href="#instalacion">Instalación</a>
           </nav>
@@ -180,6 +184,102 @@
                 <path d="M3 5h18v14H3z M6 12h3m3 0h5M6 15h8m3 0h1" /></svg
               >Probar 16 subtítulos<svg><use href="#diagonal" /></svg>
             </button>
+          </div>
+        </div>
+      </section>
+      <section id="color" class="color-lab pad" aria-labelledby="color-title">
+        <div class="wrap">
+          <div class="heading">
+            <div>
+              <p class="eyebrow"><span aria-hidden="true"></span> Pixel Pop Video · Plantillas de color</p>
+              <h2 id="color-title">Del Log <em>al color</em></h2>
+            </div>
+            <p>¿Tu video se ve gris? Una LUT de cámara recupera el contraste y el color. Después puedes darle tu estilo.</p>
+          </div>
+          <div class="color-grid">
+            <div class="color-preview">
+              <div class="color-choices" role="group" aria-label="Escena de muestra">
+                <button data-scene="voz" aria-pressed="true">Retrato</button>
+                <button data-scene="skate" aria-pressed="false">Exterior</button>
+                <button data-scene="noche" aria-pressed="false">Noche</button>
+                <button id="open-clip">Mi video ＋</button>
+                <input type="file" id="own-clip" accept="video/*,.mov,.mp4" hidden />
+              </div>
+              <div id="color-stage" style="--divider: 42%">
+                <video id="color-clip" muted playsinline loop preload="none" poster="assets/voz.webp"
+                  aria-label="Muestra de color sin sonido"></video>
+                <canvas id="graded" aria-hidden="true"></canvas>
+                <div class="color-tags" aria-hidden="true">
+                  <span id="before-name"></span><span id="after-name"></span>
+                </div>
+                <div class="color-split" aria-hidden="true"><span>‹<b></b>›</span></div>
+                <input id="color-wipe" type="range" min="0" max="100" value="42"
+                  aria-label="Comparar el original a la izquierda y el resultado a la derecha" />
+              </div>
+              <div class="color-controls">
+                <button class="round" id="color-play" aria-label="Reproducir la muestra de color">
+                  <svg aria-hidden="true"><use href="#play" /></svg>
+                </button>
+                <input type="range" id="color-time" aria-label="Posición del video de color" min="0" max="5"
+                  value="0" step="0.01" />
+                <span id="color-position">0:00</span>
+              </div>
+              <p class="color-note" id="scene-note"></p>
+              <p class="color-warning" role="alert" id="color-error"></p>
+            </div>
+            <div class="color-options">
+              <h3><em>01</em> ¿Con qué grabaste?</h3>
+              <div class="color-choices" role="group" aria-label="Perfil de grabación">
+                <button data-cam="sony" aria-pressed="true">Sony <small>S-Log3</small></button>
+                <button data-cam="dji" aria-pressed="false">Osmo Pocket 3 <small>D-Log M</small></button>
+                <button data-cam="709" aria-pressed="false">Ya corregido <small>Rec.709</small></button>
+              </div>
+              <p id="camera-note"></p>
+              <div id="technical">
+                <label id="sony-gamut">Color de la Sony
+                  <select id="gamut">
+                    <option value="">No lo sé</option>
+                    <option>S-Gamut3.Cine</option>
+                    <option>S-Gamut3</option>
+                  </select>
+                </label>
+                <a id="lut-source" target="_blank" rel="noopener"></a>
+                <div id="technical-load" hidden>
+                  <input type="file" id="own-cube" accept=".cube" hidden />
+                  <button id="choose-cube">Abrir LUT de cámara (.cube)</button>
+                  <button id="forget-cube" hidden>Quitar LUT</button>
+                  <p class="color-note" id="lut-state" role="status"></p>
+                </div>
+              </div>
+              <div class="style-heading">
+                <h3><em>02</em> Elige el acabado</h3>
+                <button data-grade="natural" aria-pressed="false">Solo corrección</button>
+              </div>
+              <div id="color-swatches" role="group" aria-label="Estilos de Pixel Pop"></div>
+              <p id="style-note" aria-live="polite"></p>
+              <label class="color-power">Intensidad
+                <input type="range" id="strength" min="0" max="100" step="5" value="100" />
+                <output for="strength">100 %</output>
+              </label>
+              <div class="color-actions">
+                <h3><em>03</em> Llévalo a tu video</h3>
+                <label>Instrucción para
+                  <select id="color-assistant">
+                    <option value="claude">Claude</option>
+                    <option value="codex">ChatGPT de escritorio</option>
+                  </select>
+                </label>
+                <details>
+                  <summary>Ver instrucción</summary>
+                  <p id="color-prompt"></p>
+                </details>
+                <div class="color-exports">
+                  <button id="copy-grade" class="wide"><svg aria-hidden="true"><use href="#copy" /></svg>Copiar instrucción</button>
+                  <button id="download-grade">Descargar LUT creativa ↓</button>
+                </div>
+                <p class="color-note" id="color-help"></p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

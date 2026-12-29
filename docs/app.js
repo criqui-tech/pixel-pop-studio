@@ -48,6 +48,8 @@ async function copyText(node, trigger) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
+    const details = node.closest('details');
+    if (details) details.open = true;
     const range = document.createRange();
     const sel = window.getSelection();
     range.selectNodeContents(node);
@@ -178,6 +180,7 @@ function install(chosen) {
     (row) => ($('button', row).onclick = () => copyText($('code', row), $('button', row))),
   );
   $$('.tool').forEach((tool) => ($('small', tool).textContent = prefix + tool.dataset.id));
+  document.dispatchEvent(new Event('pixelpop:assistant'));
 }
 $$('[data-platform]').forEach((b) => {
   b.onclick = () => {
@@ -225,7 +228,10 @@ const description = (item) => details[item.id] || item.sample;
 const index = new Map(
   tools.map((t) => {
     const info = cases[t.id];
-    const name = normalize(t.name + ' ' + t.id);
+    const colorKeywords = t.id === 'look'
+      ? ' LUT LUTs corrección de color Sony SLog3 S-Log3 S-Gamut3 Cine Osmo Pocket 3 DJI D-Log M DLogM Rec.709 plantillas templates'
+      : '';
+    const name = normalize(t.name + ' ' + t.id + colorKeywords);
     const context = normalize(
       [info.uso, info.fijate, description(t), t.prompt, ...info.variantes.flat()].join(' '),
     );
@@ -835,6 +841,8 @@ function openTool(t) {
     <button class="back">← ${c.title}</button>
     <h2>${t.name}</h2>
     ${compareEffects(t.id)}
+    ${['look', 'color-auto', 'color-match', 'film-look'].includes(t.id)
+      ? '<a class="color-shortcut" href="#color">Probar LUTs para Sony y Osmo Pocket 3 ↗</a>' : ''}
     <p class="why">${esc(info.uso)}</p>
     <div class="observe"><b>Fíjate en el video</b><p>${esc(info.fijate)}</p></div>
     ${estimate ? '<p class="budget"><b>Solo presupuesto · espera tu aprobación</b><br>' + esc(t.sample.replaceAll('~', ' · ')) + '</p>' : ''}
@@ -850,6 +858,8 @@ function openTool(t) {
     videoLabel: 'Del video',
   });
   $('.back', panel).onclick = () => openCourse(c);
+  const shortcut = $('.color-shortcut', panel);
+  if (shortcut) shortcut.onclick = () => dialog.close();
   const i = c.items.indexOf(t),
     next = c.items[i + 1],
     prev = c.items[i - 1];

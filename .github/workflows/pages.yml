@@ -7,6 +7,8 @@ on:
       - 'docs/**'
       - '.github/workflows/pages.yml'
       - 'scripts/academia/validar.cjs'
+      - 'scripts/academia/probar-cubes.cjs'
+      - 'plugins/pixel-pop-video/skills/look/cubes.js'
   workflow_dispatch:
 
 permissions:
@@ -32,6 +34,7 @@ jobs:
       - name: Comprobar las guías y preparar el sitio
         run: |
           node scripts/academia/validar.cjs
+          node scripts/academia/probar-cubes.cjs
           mkdir _site
           cp -R docs/{index.html,sistema.html,style.css,app.js,catalogo.js,detalles.js,casos-video.js,casos-creativos.js,tareas.js,assets,demos} _site/
       - uses: actions/configure-pages@v5

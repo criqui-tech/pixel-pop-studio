@@ -12,8 +12,8 @@ const text = (name) => readFileSync(file(name), 'utf8');
 const ids = new Set();
 const totals = { Studio: 0, Video: 0, Type: 0 };
 
-function checkMovie(name, duration, sound = true) {
-  const bytes = readFileSync(file('demos/' + name + '.mp4'));
+function checkMovie(name, duration, sound = true, folder = 'demos') {
+  const bytes = readFileSync(file(folder + '/' + name + '.mp4'));
   const header = bytes.indexOf('mvhd') + 4;
   assert.ok(header > 3 && header < bytes.indexOf('mdat'), name + ' necesita inicio rápido');
   const v1 = bytes[header] === 1;
@@ -28,6 +28,7 @@ function checkMovie(name, duration, sound = true) {
 
 assert.equal(courses.length, 6);
 checkMovie('demo', 18);
+for (const id of ['voz', 'skate', 'noche']) checkMovie(id, 5, false, 'assets/color');
 assert.equal(primeras.length, 3);
 for (const lesson of primeras) {
   assert.equal(lesson.pasos.length, 3);
@@ -91,4 +92,5 @@ for (const page of ['index.html', 'sistema.html', 'style.css']) {
   }
 }
 require('node:vm').createScript(text('app.js'), { filename: 'app.js' });
-console.log('10 videos y 372 ejemplos verificados.', ids.size, 'herramientas.', totals);
+require('node:vm').createScript(text('assets/color/studio.js'), { filename: 'studio.js' });
+console.log('13 videos y 372 ejemplos verificados.', ids.size, 'herramientas.', totals);

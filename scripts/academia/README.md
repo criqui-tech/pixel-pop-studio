@@ -39,6 +39,21 @@ node scripts/academia/navegador.cjs
 
 La prueba levanta un servidor temporal bajo la ruta del repositorio. Comprueba diez anchos, los filtros, la descarga de práctica, el portapapeles, el enlace directo, las comparaciones de transiciones y subtítulos, la reproducción de los 124 capítulos, la edición de los 372 ejemplos y la apertura sin servidor. Puede recibir como argumento la carpeta preparada para publicar. Para guardar imágenes de control, define `CAPTURAS` con una carpeta existente.
 
+## Comparador de color
+
+Las tres bases de cinco segundos en `docs/assets/color/` se renderizan por separado con `bash scripts/academia/color.sh`
+y los movimientos de cámara de Pixel Pop. Copia los tres MP4 de la carpeta de salida a `docs/assets/color/`.
+El lado plano de las muestras es ilustrativo. El navegador procesa un clip local Log únicamente al cargar su LUT técnica.
+Las LUTs de los fabricantes se obtienen desde los enlaces de la guía y no se distribuyen en el sitio.
+
+La página y el complemento `look` usan copias idénticas de `cubes.js`. Los archivos de estilo se generan en el
+navegador en formato 3D de 33 puntos por eje, con la intensidad incorporada. Reproducen los cambios de color del
+motor. Efectos espaciales como las viñetas quedan fuera de una tabla de color. La vista previa del navegador es
+de 8 bits y puede diferir del render final de FFmpeg por el decodificador y la gestión del color.
+
+Para validar, ejecuta `node scripts/academia/probar-cubes.cjs` y `node scripts/academia/probar-look.mjs`.
+Con el navegador de pruebas disponible, ejecuta también `node scripts/academia/probar-color.cjs`.
+
 ## Volver a exportar los videos
 
 Se usaron el compositor de Studio, el motor local de Pixel Pop Video y los efectos de Type. Para regenerar las escenas hacen falta el motor preparado con `studio-setup`, Node 22, Bash, FFmpeg con ffprobe, cwebp, zip y Chromium. La ruta predeterminada del motor es `~/.pixelpop/engine`. Para usar otra, define `PIXELPOP_ENGINE`. Si falta la dependencia de Playwright del compositor, el script la instala con npm en la carpeta temporal.

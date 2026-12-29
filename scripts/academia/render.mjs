@@ -4,9 +4,11 @@ import path from 'node:path';
 import { courses } from './catalogo.js';
 
 const first = process.argv[3] === 'ejemplos';
-const list = first ? ['oferta', 'portada', 'evento'].map((key) => ({ key, title: key })) : courses;
+const color = process.argv[3] === 'color';
+const scenes = color ? ['voz', 'skate', 'noche'] : ['oferta', 'portada', 'evento'];
+const list = first || color ? scenes.map((key) => ({ key, title: key })) : courses;
 const serveUrl = await bundle({
-  entryPoint: path.resolve(first ? 'PrimerosPasos.tsx' : 'Academia.tsx'),
+  entryPoint: path.resolve(color ? 'Color.tsx' : first ? 'PrimerosPasos.tsx' : 'Academia.tsx'),
   publicDir: path.resolve('public'),
   enableCaching: false,
 });
@@ -24,7 +26,7 @@ try {
         ...common,
         composition,
         output: path.resolve('salida', p.key + '.png'),
-        frame: first ? 156 : 3 * 60 + 32,
+        frame: color ? 48 : first ? 156 : 3 * 60 + 32,
         scale: 0.5,
       });
     } else {
